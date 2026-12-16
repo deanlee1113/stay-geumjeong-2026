@@ -72,6 +72,13 @@ blockquote{font-family:var(--font-display)}
 .slide table.data th{font-size:23px}
 .slide .card p{font-size:31px;line-height:1.5}.slide .card h3{font-size:46px}.slide .card{padding:44px 40px 52px!important}.layout-cards .cards{margin-top:70px}
 .slide .card .icon{font-family:var(--font-mono);font-size:22px;color:var(--accent)}
+.mini{display:flex;flex-wrap:wrap;gap:16px;margin-top:44px}
+.mini span{display:inline-flex;align-items:baseline;gap:14px;padding:18px 30px;border-radius:20px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);font-size:29px;color:var(--text-2)}
+.mini b{font-size:46px;font-weight:800;color:var(--fg);letter-spacing:-.02em}
+.tower-img{position:absolute;right:80px;top:50%;width:800px;transform:translateY(-50%) perspective(1600px) rotateY(-16deg) rotateX(4deg);border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 60px 120px -40px #000,0 0 80px -20px rgba(63,224,208,.45);animation:float 7s ease-in-out infinite}
+.tower-img img{display:block;width:100%}
+@keyframes float{50%{transform:translateY(calc(-50% - 16px)) perspective(1600px) rotateY(-12deg) rotateX(2deg)}}
+.slide .compare li{font-size:30px}.slide .compare h3{font-size:36px}
 .thanks{margin-top:34px;font-size:38px!important;color:var(--text-2)}
 .endlinks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
 .endlinks a{font-size:23px;font-weight:700;color:var(--fg);text-decoration:none;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);transition:transform .25s,border-color .25s}
@@ -98,6 +105,7 @@ blockquote{font-family:var(--font-display)}
       <li data-anim="left" data-delay="450"><b>피싱픽</b><span>낚시인과 지역 낚시점을 데이터로 연결</span></li>
       <li data-anim="left" data-delay="600"><b>부산 피싱 패스</b><span>외국인 낚시 관광 · 다국어 안내</span></li>
     </ul>
+    <div class="mini" data-step="1" data-anim="rise"><span><b>90,000+</b>독점 조과 데이터</span><span><b>88,500</b>대회 참여</span><span><b>7,900</b>낚시 포인트</span></div>
   </section>
 
   <!-- 3 -->
@@ -109,14 +117,14 @@ blockquote{font-family:var(--font-display)}
   <!-- 4 -->
   <section class="layout-top" data-scene="timeline" data-offset="0,-1.1,0" data-title="사업화 자금"
     data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」"
-    data-params='{"items":[{"label":"5.26","sub":"최종 선정"},{"label":"7.3","sub":"집행 승인"},{"label":"7.22","sub":"용역 계약"},{"label":"8.24","sub":"MVP 개발"},{"label":"8.26","sub":"검수 완료"}],"start":5,"width":10}'>
+    data-params='{"items":[{"label":"5.26","sub":"최종 선정"},{"label":"7.3","sub":"집행 승인"},{"label":"7.22","sub":"용역 계약"},{"label":"8.24","sub":"MVP 개발"},{"label":"8.26","sub":"검수 완료"}],"start":0,"width":10}' data-scene-steps="5">
     <span class="kicker">사업화 자금 1,000만 원 · 전액 집행</span>
     <h2>석 달 만에 마케팅 자동화 MVP를 만들었습니다</h2>
   </section>
 
   <!-- 5 -->
   <section class="layout-top" data-scene="network" data-offset="0,0,-4" data-dim="0.35" data-anim="none" data-title="MVP"
-    data-source="AI 통합 마케팅 자동화 서비스 MVP 1식 · 기능 6종 · 실행화면 10종">
+    data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」">
     <span class="kicker" data-anim="fade">AI 통합 마케팅 자동화 서비스</span>
     <h2 data-anim="rise">상품 정보 하나를 넣으면 홍보물이 통째로 나옵니다</h2>
     <div class="flow">
@@ -129,6 +137,17 @@ blockquote{font-family:var(--font-display)}
         <div class="out" data-anim="right" data-delay="1060"><i>04</i><b>타겟 · 광고예산 추천</b></div>
         <div class="out" data-anim="right" data-delay="1180"><i>05</i><b>성과 기반 다음 행동 추천</b></div>
       </div>
+    </div>
+  </section>
+
+  <!-- 5b -->
+  <section class="layout-cards" data-scene="terrain" data-dim="0.5" data-title="바로 적용">
+    <span class="kicker">MVP 1식 · 기능 6종 · 실행화면 10종 · 8.26 검수</span>
+    <h2>만든 걸 우리 서비스에 바로 썼습니다</h2>
+    <div class="cards">
+      <div class="card"><div class="icon">01</div><h3>피싱픽</h3><p>낚시용품 추천 · 견적 서비스의 홍보 콘텐츠 제작</p></div>
+      <div class="card" data-step="1" data-anim="rise"><div class="icon">02</div><h3>낚맛</h3><p>콘텐츠 · 커머스 · 이벤트 홍보 콘텐츠 제작</p></div>
+      <div class="card" data-step="2" data-anim="rise"><div class="icon">03</div><h3>숏폼 자동 게시</h3><p>유튜브 · 인스타그램 2개 채널에 올리기까지</p></div>
     </div>
   </section>
 
@@ -151,9 +170,17 @@ blockquote{font-family:var(--font-display)}
 
   <!-- 8 -->
   <section class="layout-top" data-scene="timeline" data-offset="0,-1.1,0" data-title="AI 마케팅팀"
-    data-params='{"items":[{"label":"성과 분석","sub":"지난 영상 수치"},{"label":"연구 · 훅","sub":"낚맛 데이터 · 논문"},{"label":"기획안","sub":"하루 4편"},{"label":"대표 OK","sub":"사람 승인 ①"},{"label":"제작","sub":"영상 · 이미지 · 음성"},{"label":"올려줘","sub":"사람 승인 ②"},{"label":"게시","sub":"유튜브 · 인스타"}],"start":7,"width":11}'>
+    data-params='{"items":[{"label":"성과 분석","sub":"지난 영상 수치"},{"label":"연구 · 훅","sub":"낚맛 데이터 · 논문"},{"label":"기획안","sub":"하루 4편"},{"label":"대표 OK","sub":"사람 승인 ①"},{"label":"제작","sub":"영상 · 이미지 · 음성"},{"label":"올려줘","sub":"사람 승인 ②"},{"label":"게시","sub":"유튜브 · 인스타"}],"start":0,"width":11}' data-scene-steps="7">
     <span class="kicker">지금의 마케팅 · 역할별 AI 6 + 팀장 AI</span>
     <h2>마케팅은 AI 팀이 하고, 저는 두 번만 승인합니다</h2>
+  </section>
+
+  <!-- 8b -->
+  <section class="layout-statement" data-scene="network" data-offset="4.2,0,-1" data-dim="0.8" data-title="재료는 우리 데이터">
+    <span class="kicker">영상의 재료 · 낚맛 '박사' 시리즈</span>
+    <blockquote data-anim="blur">“우리 고기 데이터 있니?”</blockquote>
+    <cite data-anim="rise" data-delay="500">이 질문에서 시작해, 회사 기록과 논문을 비교한 영상이 됐습니다</cite>
+    <div class="mini" data-step="1" data-anim="rise"><span><b>9.8만</b>회사 조과 기록</span><span><b>28편</b>비교한 논문</span><span><b>5종</b>영상 컨셉 스킬</span><span><b>4편</b>작업일마다 기획</span></div>
   </section>
 
   <!-- 9 -->
@@ -161,6 +188,17 @@ blockquote{font-family:var(--font-display)}
     <span class="kicker">지금의 운영 · 11.26</span>
     <blockquote data-anim="blur" style="font-size:70px;max-width:21ch">“그냥 볼락 대회 열자. 홍보 영상 포스터도 만들어서 올리고 대회도 올리자”</blockquote>
     <cite data-anim="rise" data-delay="600">이 한마디로 <b>대회 등록 · 포스터 · 11초 릴스 · 인스타 · 유튜브 게시</b>까지</cite>
+  </section>
+
+  <!-- 9b -->
+  <section class="layout-compare" data-scene="none" data-title="운영 과정">
+    <span class="kicker">12월 월간 볼락 퀘스트전 · 12.1 ~ 12.31 · 참가 무료</span>
+    <h2>등록은 AI가 하고, 로그인과 승인은 제가 합니다</h2>
+    <div class="compare">
+      <div class="col"><h3>브라우저 AI · 대회 등록</h3><ul class="points"><li>지난 대회 설정 읽기 → 새 대회 시험 입력</li><li>대표 OK → 등록 → 저장값 재확인</li><li>로그인은 대표가 직접</li></ul></div>
+      <div class="col is-key" data-step="1" data-anim="right"><h3>마케팅팀 AI · 홍보물</h3><ul class="points"><li>대표 이미지 · 계측 안내 이미지</li><li>포스터 · 11초 릴스</li><li>인스타 · 유튜브 게시</li></ul></div>
+    </div>
+    <div class="mini" data-step="2" data-anim="rise"><span><b>33</b>쇼핑몰 상품 품절 처리</span><span><b>343</b>상품 최저가 비교</span><span><b>주문 → 송장</b>택배 접수 · 송장 입력</span></div>
   </section>
 
   <!-- 10 -->
@@ -172,28 +210,41 @@ blockquote{font-family:var(--font-display)}
       <div class="card"><div class="icon">FIND</div><h3>가입 경로 측정 시작</h3><p>유입 출처 꼬리표, 측정 도구 설치, 검색 노출 점검</p></div>
       <div class="card"><div class="icon">NEXT</div><h3>성과 보고서 2회</h3><p>11.24 · 12.7 — 결과를 다음 영상 기획에 반영</p></div>
     </div>
+    <div class="mini" data-step="1" data-anim="rise"><span><b>5</b>읽는 통계 화면</span><span><b>173</b>지역 + 어종 검색 페이지</span><span><b>223쪽</b>사이트맵 전수 점검</span></div>
+  </section>
+
+  <!-- 10b -->
+  <section class="layout-split scrim-left" data-scene="none" data-title="관제탑">
+    <span class="kicker">AI가 늘어나니 필요해진 것</span>
+    <h2 style="max-width:10ch">AI들을 한 화면에서 지켜봅니다</h2>
+    <ul class="points">
+      <li><b>클로드 관제탑</b><span>맥미니 · 맥북 · 휴대폰 3대 연결</span></li>
+      <li data-step="1" data-anim="left"><b>15초마다 새로고침</b><span>모든 작업을 한 화면에</span></li>
+      <li data-step="2" data-anim="left"><b>한눈에 보이는 상태</b><span>답 기다림 · 멈춤 · 원격 끊김</span></li>
+    </ul>
+    <div class="tower-img" data-anim="zoom" data-delay="300"><img src="../shots/tower.png" alt="클로드 관제탑 화면"></div>
   </section>
 
   <!-- 11 -->
   <section class="layout-top" data-scene="none" data-anim="none" data-title="같은 방식으로">
-    <span class="kicker" data-anim="fade">사업기간 동안 AI와 만든 것 79+ · 직접 만든 스킬 10</span>
+    <span class="kicker" data-anim="fade">클로드와 만든 것 79+ (10월 기준) · 직접 만든 스킬 10</span>
     <h2 data-anim="rise">같은 방식으로 서비스도, 판매도, 홈페이지도 만들었습니다</h2>
     <div class="cases">
-      <div class="case" data-anim="zoom" data-delay="300"><div class="ph"><img src="../shots/bfp.jpg" alt="부산 피싱 패스 화면"></div><div class="tx"><small>7 ~ 8월</small><h3>부산 피싱 패스</h3><p>지원사업 신청서부터 발표 · 개발 · 오픈까지</p></div></div>
-      <div class="case" data-anim="zoom" data-delay="450"><div class="ph"><img src="../shots/live-broadcast.jpg" alt="라이브 방송 화면"></div><div class="tx"><small>10.30 ~ 11.4</small><h3>라이브 판매 5일</h3><p>재고 파악 → 사전예약 → 방송 → 접수 → 정산</p></div></div>
-      <div class="case" data-anim="zoom" data-delay="600"><div class="ph"><img src="../shots/landing-web.jpg" alt="낚맛 2.0 랜딩 페이지"></div><div class="tx"><small>9월</small><h3>낚맛 2.0 랜딩</h3><p>앱 소개 페이지와 스토어 연결</p></div></div>
+      <div class="case" data-anim="zoom" data-delay="300"><div class="ph"><img src="../shots/bfp.jpg" alt="부산 피싱 패스 화면"></div><div class="tx"><small>7 ~ 8월</small><h3>부산 피싱 패스</h3><p>7.1 신청서 → 7.8 서류 합격 → 발표 → 8월 오픈</p></div></div>
+      <div class="case" data-step="1" data-anim="zoom"><div class="ph"><img src="../shots/live-broadcast.jpg" alt="라이브 방송 화면"></div><div class="tx"><small>10.30 ~ 11.4</small><h3>라이브 판매 5일</h3><p>재고 → 예약 → 방송 → 접수 → 정산 · 품목 70개, 엑셀 972칸 대조</p></div></div>
+      <div class="case" data-step="2" data-anim="zoom"><div class="ph"><img src="../shots/landing-web.jpg" alt="낚맛 2.0 랜딩 페이지"></div><div class="tx"><small>9월</small><h3>낚맛 2.0 랜딩</h3><p>앱 소개 페이지와 스토어 연결</p></div></div>
     </div>
   </section>
 
   <!-- 12 -->
-  <section class="layout-stats" data-scene="terrain" data-title="결과" data-source="DAU: 2026.10.23 추진실적 보고 · 영상: 11.20 ~ 12.9 게시 기준">
+  <section class="layout-stats" data-scene="terrain" data-title="결과" data-source="DAU: 2026.10.23 추진실적 보고(MVP 적용 성과) · 영상: 11.20 ~ 12.9 게시 기준">
     <span class="kicker">결과</span>
     <h2>영상은 쉬지 않고 올라가고, 사용자는 늘었습니다</h2>
     <div class="stats">
-      <div class="stat"><div class="value"><span data-count="36" data-suffix="%">36%</span><small>↑</small></div><div class="label">DAU · 자동화 적용 후</div></div>
-      <div class="stat"><div class="value"><span data-count="22">22</span><small>편</small></div><div class="label">20일간 게시한 영상</div></div>
-      <div class="stat"><div class="value"><span data-count="9607">9,607</span></div><div class="label">조회 · 인스타 한 편, 18.5시간</div></div>
-      <div class="stat"><div class="value"><span data-count="2">2</span><small>회</small></div><div class="label">영상 한 편에 사람이 승인하는 횟수</div></div>
+      <div class="stat"><div class="value"><span data-count="36" data-suffix="%">36%</span><small>↑</small></div><div class="label">DAU · 영상 · 마케팅 자동화 적용 후</div></div>
+      <div class="stat" data-step="1" data-anim="rise"><div class="value"><span data-count="22">22</span><small>편</small></div><div class="label">20일간 게시한 영상</div></div>
+      <div class="stat" data-step="2" data-anim="rise"><div class="value"><span data-count="9607">9,607</span></div><div class="label">조회 · 인스타 박사 EP.04, 18.5시간</div></div>
+      <div class="stat" data-step="3" data-anim="rise"><div class="value"><span data-count="2">2</span><small>회</small></div><div class="label">영상 한 편에 사람이 승인하는 횟수</div></div>
     </div>
   </section>
 
