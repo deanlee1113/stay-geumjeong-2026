@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko" data-theme="deep">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자동화를 배웠고, 회사가 달라졌습니다 · 커넥트제로</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@500;800&display=swap">
+<link rel="stylesheet" href="lib/threejs-slides.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+<style>
+:root[data-theme="deep"]{
+  --bg:#03101b; --fg:#f1fbff; --text-2:#c4dbe6; --muted:#93b0bf;
+  --accent:#3fe0d0; --accent-2:#ff7a59; --accent-3:#6aa8ff;
+  --panel:rgba(8,30,46,.6); --line:rgba(210,240,250,.16);
+  --font-display:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;
+  --font-body:"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif;
+  --font-mono:"JetBrains Mono","Pretendard Variable",monospace;
+  --display-weight:800; --display-tracking:-0.04em;
+}
+.slide{word-break:keep-all}
+.slide h1{line-height:1.08}
+.slide h2{font-size:80px;line-height:1.14;max-width:20ch}
+.layout-title h1{font-size:136px;max-width:none}
+.layout-title .lede{max-width:none}
+.hl{background:linear-gradient(90deg,#3fe0d0,#6aa8ff 55%,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.warm{color:var(--accent-2)}
+.presenter{margin-top:44px;display:inline-flex;align-items:center;gap:14px;padding:14px 28px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);font-size:26px!important;color:var(--text-2)!important}
+.presenter::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.slide ul.points li{max-width:32ch}
+.slide ul.points li b{color:var(--fg)}
+.slide ul.points li span{display:block;font-size:27px;color:var(--text-2)}
+.slide ul.points li .n{display:inline;font-family:var(--font-mono);color:var(--accent);font-size:inherit;margin-right:14px}
+.stat .value{font-size:104px;white-space:nowrap}
+.stat .value small{font-size:.5em;font-weight:700;margin-left:6px;color:var(--text-2)}
+.stats{gap:48px!important}
+.stat .label{max-width:none!important;font-size:27px}
+blockquote{font-family:var(--font-display)}
+.layout-statement blockquote{font-size:82px;line-height:1.2;max-width:19ch}
+.layout-statement cite{font-size:32px;color:var(--text-2);margin-top:44px;display:block;font-style:normal}
+/* MVP 흐름 */
+.flow{margin-top:64px;display:grid;grid-template-columns:480px 110px minmax(0,1fr);align-items:center;gap:0}
+.in{border-radius:28px;padding:54px 44px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:linear-gradient(160deg,rgba(63,224,208,.18),rgba(8,30,46,.7));backdrop-filter:blur(14px);box-shadow:0 0 70px -20px var(--accent)}
+.in small{font-family:var(--font-mono);font-size:22px;color:var(--accent);letter-spacing:.04em}
+.in b{display:block;font-size:60px;font-weight:800;letter-spacing:-.03em;margin-top:10px;line-height:1.15}
+.arrow{justify-self:center;font-size:56px;color:var(--accent);animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(12px)}}
+.outs{display:grid;gap:18px}
+.out{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:20px;padding:26px 32px;border-radius:22px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px)}
+.out i{font-style:normal;font-family:var(--font-mono);font-size:24px;color:var(--accent)}
+.out b{font-size:38px;font-weight:700;letter-spacing:-.02em}
+/* 사례 카드 */
+.cases{margin-top:54px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;perspective:1600px}
+.case{border-radius:28px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(170deg,rgba(14,44,64,.8),rgba(5,18,30,.85));backdrop-filter:blur(14px);box-shadow:0 40px 90px -40px #000;transition:transform .4s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.case:nth-child(1){transform:rotateY(7deg)}.case:nth-child(3){transform:rotateY(-7deg)}
+.case:hover{transform:translateY(-10px) scale(1.02)}
+.case .ph{height:330px;overflow:hidden;border-bottom:1px solid var(--line)}
+.case .ph img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
+.case .tx{padding:26px 30px 30px}
+.case small{font-family:var(--font-mono);font-size:21px;color:var(--accent)}
+.case h3{font-size:46px;margin-top:8px}
+.case p{font-size:29px!important;line-height:1.45!important;color:var(--text-2);margin-top:12px}
+.slide table.data td,.slide table.data th{font-size:34px;padding-top:44px!important;padding-bottom:44px!important}
+.slide table.data th{font-size:23px}
+.slide .card p{font-size:31px;line-height:1.5}.slide .card h3{font-size:46px}.slide .card{padding:44px 40px 52px!important}.layout-cards .cards{margin-top:70px}
+.slide .card .icon{font-family:var(--font-mono);font-size:22px;color:var(--accent)}
+.thanks{margin-top:34px;font-size:38px!important;color:var(--text-2)}
+.endlinks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
+.endlinks a{font-size:23px;font-weight:700;color:var(--fg);text-decoration:none;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);transition:transform .25s,border-color .25s}
+.endlinks a:hover{transform:translateY(-4px);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="deck" data-journey="dive" data-ambient="dust" data-transition="1.15" data-tracker="none">
+
+  <!-- 1 -->
+  <section class="layout-title" data-scene="galaxy" data-dim="1" style="--scrim:38%" data-title="표지" data-params='{"count":12000,"radius":4.8,"arms":3}'>
+    <span class="kicker" data-anim="fade">2026 스테이금정 스케일-업 성과공유회</span>
+    <h1 data-anim="blur">자동화를 배웠고,<br><span class="hl">회사가 달라졌습니다</span></h1>
+    <p class="lede" data-anim="rise" data-delay="500">금정 청년 로컬 창업가 정착 지원사업 · AI 통합 마케팅 자동화</p>
+    <p class="presenter" data-anim="zoom" data-delay="800">이승엽 · (주)커넥트제로 대표</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="layout-split-reverse" data-scene="orbit" data-title="회사 소개" data-params='{"items":["낚맛","피싱픽","부산 피싱 패스"],"center":"커넥트제로"}'>
+    <span class="kicker">(주)커넥트제로 · 부산 금정 · 2021 설립</span>
+    <h2 data-anim="left">낚시 데이터로 서비스 3개를 운영합니다</h2>
+    <ul class="points">
+      <li data-anim="left" data-delay="300"><b>낚맛</b><span>낚시 전문 앱 · 누적 다운로드 39,000+</span></li>
+      <li data-anim="left" data-delay="450"><b>피싱픽</b><span>낚시인과 지역 낚시점을 데이터로 연결</span></li>
+      <li data-anim="left" data-delay="600"><b>부산 피싱 패스</b><span>외국인 낚시 관광 · 다국어 안내</span></li>
+    </ul>
+  </section>
+
+  <!-- 3 -->
+  <section class="layout-statement" data-scene="cubes" data-dim="0.45" data-offset="3.6,-1.9,-2" data-title="고민">
+    <blockquote data-anim="blur">서비스는 3개,<br>알릴 것도 챙길 것도<br><span class="warm">계속 늘어납니다</span></blockquote>
+    <cite data-anim="rise" data-delay="600">그래서 스테이금정 사업화 자금을 <b>자동화</b>에 쓰기로 했습니다</cite>
+  </section>
+
+  <!-- 4 -->
+  <section class="layout-top" data-scene="timeline" data-offset="0,-1.1,0" data-title="사업화 자금"
+    data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」"
+    data-params='{"items":[{"label":"5.26","sub":"최종 선정"},{"label":"7.3","sub":"집행 승인"},{"label":"7.22","sub":"용역 계약"},{"label":"8.24","sub":"MVP 개발"},{"label":"8.26","sub":"검수 완료"}],"start":5,"width":10}'>
+    <span class="kicker">사업화 자금 1,000만 원 · 전액 집행</span>
+    <h2>석 달 만에 마케팅 자동화 MVP를 만들었습니다</h2>
+  </section>
+
+  <!-- 5 -->
+  <section class="layout-top" data-scene="network" data-offset="0,0,-4" data-dim="0.35" data-anim="none" data-title="MVP"
+    data-source="AI 통합 마케팅 자동화 서비스 MVP 1식 · 기능 6종 · 실행화면 10종">
+    <span class="kicker" data-anim="fade">AI 통합 마케팅 자동화 서비스</span>
+    <h2 data-anim="rise">상품 정보 하나를 넣으면 홍보물이 통째로 나옵니다</h2>
+    <div class="flow">
+      <div class="in" data-anim="left" data-delay="300"><small>INPUT</small><b>상품 정보<br>입력</b></div>
+      <div class="arrow" data-anim="fade" data-delay="600">→</div>
+      <div class="outs">
+        <div class="out" data-anim="right" data-delay="700"><i>01</i><b>상세페이지 · 썸네일</b></div>
+        <div class="out" data-anim="right" data-delay="820"><i>02</i><b>숏폼 대본 · 장면 · 자막</b></div>
+        <div class="out" data-anim="right" data-delay="940"><i>03</i><b>플랫폼별 홍보 문구 · 해시태그</b></div>
+        <div class="out" data-anim="right" data-delay="1060"><i>04</i><b>타겟 · 광고예산 추천</b></div>
+        <div class="out" data-anim="right" data-delay="1180"><i>05</i><b>성과 기반 다음 행동 추천</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="layout-statement" data-scene="knot" data-offset="4.4,0,-1" data-scale="0.9" data-dim="0.9" data-title="배운 것">
+    <blockquote data-anim="blur">자동화는 기능이 아니라<br><span class="hl">한 바퀴 도는 구조</span>라는 걸<br>배웠습니다</blockquote>
+    <cite data-anim="rise" data-delay="600">만들기 → 올리기 → 성과 읽기 → 다음 기획</cite>
+  </section>
+
+  <!-- 7 -->
+  <section class="layout-split" data-scene="morph" data-scale="0.72" data-title="에이전트로" data-params='{"shapes":["scatter","sphere","torus","helix"]}'>
+    <span class="kicker">그다음 단계</span>
+    <h2>그 구조를 AI 에이전트 팀으로 옮겼습니다</h2>
+    <ul class="points">
+      <li><span class="n">01</span><b>AI와 대화</b><span>묻고 답을 받는 단계</span></li>
+      <li data-step="1" data-anim="left"><span class="n">02</span><b>바이브코딩</b><span>말로 서비스를 만드는 단계</span></li>
+      <li data-step="2" data-anim="left"><span class="n">03</span><b>에이전트</b><span>맡기면 끝까지 해 오는 단계</span></li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section class="layout-top" data-scene="timeline" data-offset="0,-1.1,0" data-title="AI 마케팅팀"
+    data-params='{"items":[{"label":"성과 분석","sub":"지난 영상 수치"},{"label":"연구 · 훅","sub":"낚맛 데이터 · 논문"},{"label":"기획안","sub":"하루 4편"},{"label":"대표 OK","sub":"사람 승인 ①"},{"label":"제작","sub":"영상 · 이미지 · 음성"},{"label":"올려줘","sub":"사람 승인 ②"},{"label":"게시","sub":"유튜브 · 인스타"}],"start":7,"width":11}'>
+    <span class="kicker">지금의 마케팅 · 역할별 AI 6 + 팀장 AI</span>
+    <h2>마케팅은 AI 팀이 하고, 저는 두 번만 승인합니다</h2>
+  </section>
+
+  <!-- 9 -->
+  <section class="layout-statement" data-scene="blob" data-offset="4.3,0,-1" data-scale="0.9" data-title="운영">
+    <span class="kicker">지금의 운영 · 11.26</span>
+    <blockquote data-anim="blur" style="font-size:70px;max-width:21ch">“그냥 볼락 대회 열자. 홍보 영상 포스터도 만들어서 올리고 대회도 올리자”</blockquote>
+    <cite data-anim="rise" data-delay="600">이 한마디로 <b>대회 등록 · 포스터 · 11초 릴스 · 인스타 · 유튜브 게시</b>까지</cite>
+  </section>
+
+  <!-- 10 -->
+  <section class="layout-cards" data-scene="globe" data-offset="0,-1,-2" data-dim="0.35" data-title="분석">
+    <span class="kicker">지금의 분석 · 11.24 ~</span>
+    <h2>지표도 AI가 읽고 다음 기획으로 넘깁니다</h2>
+    <div class="cards">
+      <div class="card"><div class="icon">READ</div><h3>관리자 통계 판독</h3><p>가입 · 활성 · 조과 · 사용자 행동, 스토어 유입 경로</p></div>
+      <div class="card"><div class="icon">FIND</div><h3>가입 경로 측정 시작</h3><p>유입 출처 꼬리표, 측정 도구 설치, 검색 노출 점검</p></div>
+      <div class="card"><div class="icon">NEXT</div><h3>성과 보고서 2회</h3><p>11.24 · 12.7 — 결과를 다음 영상 기획에 반영</p></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="layout-top" data-scene="none" data-anim="none" data-title="같은 방식으로">
+    <span class="kicker" data-anim="fade">사업기간 동안 AI와 만든 것 79+ · 직접 만든 스킬 10</span>
+    <h2 data-anim="rise">같은 방식으로 서비스도, 판매도, 홈페이지도 만들었습니다</h2>
+    <div class="cases">
+      <div class="case" data-anim="zoom" data-delay="300"><div class="ph"><img src="../shots/bfp.jpg" alt="부산 피싱 패스 화면"></div><div class="tx"><small>7 ~ 8월</small><h3>부산 피싱 패스</h3><p>지원사업 신청서부터 발표 · 개발 · 오픈까지</p></div></div>
+      <div class="case" data-anim="zoom" data-delay="450"><div class="ph"><img src="../shots/live-broadcast.jpg" alt="라이브 방송 화면"></div><div class="tx"><small>10.30 ~ 11.4</small><h3>라이브 판매 5일</h3><p>재고 파악 → 사전예약 → 방송 → 접수 → 정산</p></div></div>
+      <div class="case" data-anim="zoom" data-delay="600"><div class="ph"><img src="../shots/landing-web.jpg" alt="낚맛 2.0 랜딩 페이지"></div><div class="tx"><small>9월</small><h3>낚맛 2.0 랜딩</h3><p>앱 소개 페이지와 스토어 연결</p></div></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="layout-stats" data-scene="terrain" data-title="결과" data-source="DAU: 2026.10.23 추진실적 보고 · 영상: 11.20 ~ 12.9 게시 기준">
+    <span class="kicker">결과</span>
+    <h2>영상은 쉬지 않고 올라가고, 사용자는 늘었습니다</h2>
+    <div class="stats">
+      <div class="stat"><div class="value"><span data-count="36" data-suffix="%">36%</span><small>↑</small></div><div class="label">DAU · 자동화 적용 후</div></div>
+      <div class="stat"><div class="value"><span data-count="22">22</span><small>편</small></div><div class="label">20일간 게시한 영상</div></div>
+      <div class="stat"><div class="value"><span data-count="9607">9,607</span></div><div class="label">조회 · 인스타 한 편, 18.5시간</div></div>
+      <div class="stat"><div class="value"><span data-count="2">2</span><small>회</small></div><div class="label">영상 한 편에 사람이 승인하는 횟수</div></div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="layout-table" data-scene="morph" data-offset="0,-0.5,-4" data-dim="0.35" data-params='{"shapes":["galaxy"]}' data-title="2027">
+    <span class="kicker">2027 목표</span>
+    <h2>내년에는 시키지 않아도 돌아가게 합니다</h2>
+    <table class="data">
+      <thead><tr><th>분야</th><th>지금</th><th>2027</th></tr></thead>
+      <tbody>
+        <tr><td>마케팅</td><td>기획 OK · "올려줘" 두 번 승인</td><td>트렌드 분석 → 제작 → 게시 → 성과 반영이 한 바퀴</td></tr>
+        <tr><td>운영</td><td>말로 시키면 그때 처리</td><td>월간 대회 · 공지 · 주문 처리가 정해진 날에</td></tr>
+        <tr class="is-key"><td>분석</td><td>필요할 때 한 번씩 판독</td><td>매주 자동 보고 → 마케팅 · 운영으로 연결</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 14 -->
+  <section class="layout-title" data-scene="galaxy" data-dim="1" style="--scrim:38%" data-title="마무리" data-params='{"count":12000,"radius":4.8,"arms":3,"seed":21}'>
+    <span class="kicker" data-anim="fade">2027 · 앱 서비스 자동화</span>
+    <h1 data-anim="blur">앱이 스스로 <span class="hl">돌아가게</span></h1>
+    <p class="thanks" data-anim="rise" data-delay="500">그 시작이 스테이금정이었습니다. 감사합니다.</p>
+    <div class="endlinks" data-anim="rise" data-delay="700">
+      <a href="https://nakmat.com" target="_blank" rel="noopener">nakmat.com</a>
+      <a href="https://b-fishingpass.com" target="_blank" rel="noopener">부산 피싱 패스</a>
+      <a href="https://www.youtube.com/channel/UC1VbA8MfixpPBPDz4JvfwEQ" target="_blank" rel="noopener">낚맛 유튜브</a>
+    </div>
+    <p class="presenter" data-anim="zoom" data-delay="900">이승엽 · (주)커넥트제로 대표</p>
+  </section>
+
+</main>
+<script type="module">
+  import { createDeck } from './lib/threejs-slides.js';
+  try { await Promise.race([Promise.all([document.fonts.load('800 80px "Pretendard Variable"','가나다 ABC 123'),document.fonts.load('500 30px "Pretendard Variable"','가나다 ABC 123')]), new Promise(r=>setTimeout(r,2500))]); } catch(e){}
+  await createDeck({ clickToAdvance: true });
+</script>
+</body>
+</html>
