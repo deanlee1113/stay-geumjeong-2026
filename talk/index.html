@@ -97,6 +97,13 @@ blockquote{font-family:var(--font-display)}
 .gal img{display:block;width:100%;height:250px;object-fit:cover;object-position:top}
 .gal figcaption{padding:14px 18px 16px;font-size:25px;font-weight:700;color:var(--fg);letter-spacing:-.02em}
 .gal figcaption small{display:block;font-size:20px;font-weight:500;color:var(--muted);font-family:var(--font-mono);margin-top:2px}
+.slide .gal img,.slide .case img,.slide .proof img,.slide .phones img,.slide .posterbox img,.slide .tower-img img{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:90;background:rgba(1,8,14,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;opacity:0;transition:opacity .25s;cursor:zoom-out}
+#lb[hidden]{display:none}#lb.show{opacity:1}
+#lb img{max-width:92vw;max-height:80vh;margin-bottom:6vh;border-radius:18px;border:1px solid var(--line);box-shadow:0 60px 140px -30px #000,0 0 90px -30px var(--accent);transform:scale(.9);transition:transform .35s cubic-bezier(.2,.8,.2,1);background:#fff}
+#lb.show img{transform:none}
+#lb p{position:fixed;left:0;right:0;bottom:3.2vh;margin:0;text-align:center;color:var(--text-2);font:600 clamp(15px,1.5vw,22px) var(--font-body)}
+#lb p small{display:block;margin-top:4px;color:var(--muted);font:500 13px var(--font-mono)}
 .thanks{margin-top:34px;font-size:38px!important;color:var(--text-2)}
 .endlinks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
 .endlinks a{font-size:23px;font-weight:700;color:var(--fg);text-decoration:none;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);transition:transform .25s,border-color .25s}
@@ -322,6 +329,30 @@ blockquote{font-family:var(--font-display)}
   </section>
 
 </main>
+<div id="lb" hidden><img alt=""><p></p></div>
+<script>
+(function(){
+  var lb=document.getElementById("lb"), im=lb.querySelector("img"), cap=lb.querySelector("p"), list=[], idx=0;
+  var SEL=".gal img,.case img,.proof img,.phones img,.posterbox img,.tower-img img";
+  function label(el){var f=el.closest("figure,.case");var c=f&&f.querySelector("figcaption,h3");return (c?c.firstChild.textContent.trim():"")||el.alt||"";}
+  function show(){var el=list[idx];im.src=el.currentSrc||el.src;cap.innerHTML="";cap.append(label(el));var sm=document.createElement("small");sm.textContent=(list.length>1?(idx+1)+" / "+list.length+" · ← → 넘기기 · ":"")+"Esc 닫기";cap.append(sm);}
+  function open(el){var sl=el.closest("section");list=[].slice.call(sl.querySelectorAll(SEL)).filter(function(e){return getComputedStyle(e).visibility!=="hidden"&&e.getClientRects().length;});idx=Math.max(0,list.indexOf(el));show();lb.hidden=false;requestAnimationFrame(function(){lb.classList.add("show");});}
+  function close(){lb.classList.remove("show");setTimeout(function(){lb.hidden=true;},220);}
+  document.addEventListener("click",function(e){
+    if(!lb.hidden){e.stopPropagation();e.preventDefault();close();return;}
+    var el=e.target.closest&&e.target.closest(SEL);
+    if(!el){var w=e.target.closest&&e.target.closest(".gal figure,.case");el=w&&w.querySelector("img");}
+    if(el&&el.closest("section.is-active")){e.stopPropagation();e.preventDefault();open(el);}
+  },true);
+  window.addEventListener("keydown",function(e){
+    if(lb.hidden)return; e.stopImmediatePropagation();
+    if(e.key==="Escape"||e.key==="Enter"||e.key===" "){e.preventDefault();close();}
+    else if(e.key==="ArrowRight"){e.preventDefault();idx=(idx+1)%list.length;show();}
+    else if(e.key==="ArrowLeft"){e.preventDefault();idx=(idx-1+list.length)%list.length;show();}
+  },true);
+  ["wheel","touchstart","touchend"].forEach(function(ev){window.addEventListener(ev,function(e){if(!lb.hidden)e.stopImmediatePropagation();},{capture:true,passive:true});});
+})();
+</script>
 <script type="module">
   import { createDeck } from './lib/threejs-slides.js';
   try { await Promise.race([Promise.all([document.fonts.load('800 80px "Pretendard Variable"','가나다 ABC 123'),document.fonts.load('500 30px "Pretendard Variable"','가나다 ABC 123')]), new Promise(r=>setTimeout(r,2500))]); } catch(e){}
