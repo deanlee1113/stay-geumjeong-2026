@@ -28,6 +28,7 @@
 .slide h2{font-size:84px;line-height:1.08}
 .slide h1{line-height:1.05}
 .layout-title h1{font-size:150px;max-width:none}
+.layout-title .lede{max-width:none}
 .grad{background:linear-gradient(90deg,#6f9bff,#b48cff 50%,#ff6fae);-webkit-background-clip:text;background-clip:text;color:transparent}
 #rot{display:inline-block;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s,filter .35s}
 #rot.out{transform:translateY(-40%) rotateX(70deg);opacity:0;filter:blur(8px)}
@@ -127,7 +128,7 @@ blockquote{font-family:var(--font-display)}
 <body>
 <main class="deck" data-journey="drift" data-ambient="stars" data-transition="1.1">
 
-  <section class="layout-title" data-scene="galaxy" data-title="표지" data-params='{"count":12000,"radius":4.6}'>
+  <section class="layout-title" data-scene="galaxy" data-title="표지" data-dim="0.9" data-params='{"count":12000,"radius":4.6}'>
     <span class="kicker" data-anim="fade">2026 스테이금정 스케일-업 성과공유회</span>
     <h1 data-anim="blur">AI와 함께라면,<br><span class="grad" id="rot">어떤 업무든</span></h1>
     <p class="lede" data-anim="rise" data-delay="500">금정 청년 로컬 창업가 정착 지원사업 · AI 통합 마케팅 자동화</p>
@@ -301,7 +302,7 @@ blockquote{font-family:var(--font-display)}
     </table>
   </section>
 
-  <section class="layout-title" data-scene="galaxy" data-title="마무리" data-params='{"count":12000,"radius":4.6,"seed":21}'>
+  <section class="layout-title" data-scene="galaxy" data-title="마무리" data-dim="0.9" data-params='{"count":12000,"radius":4.6,"seed":21}'>
     <span class="kicker">2027 · 앱 서비스 자동화</span>
     <h1 data-anim="blur" style="font-size:132px">앱이 스스로 <span class="grad">돌아가게</span></h1>
     <div class="endlinks" data-anim="rise" data-delay="500">
