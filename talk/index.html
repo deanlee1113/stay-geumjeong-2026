@@ -79,6 +79,24 @@ blockquote{font-family:var(--font-display)}
 .tower-img img{display:block;width:100%}
 @keyframes float{50%{transform:translateY(calc(-50% - 16px)) perspective(1600px) rotateY(-12deg) rotateX(2deg)}}
 .slide .compare li{font-size:30px}.slide .compare h3{font-size:36px}
+.proof{margin-top:40px;display:grid;grid-template-columns:1.25fr 1fr;gap:36px;perspective:1800px;align-items:start}
+.proof figure{margin:0;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 50px 110px -40px #000,0 0 70px -30px var(--accent);background:#fff}
+.proof figure:first-child{transform:rotateY(6deg)}.proof figure:last-child{transform:rotateY(-6deg)}
+.proof img{display:block;width:100%;height:470px;object-fit:cover;object-position:top}
+.proof figcaption{background:#06202f;color:var(--text-2);font-size:24px;padding:14px 22px;font-family:var(--font-mono)}
+.phones{position:absolute;right:110px;top:300px;display:flex;gap:22px;perspective:1600px}
+.phones img{width:250px;aspect-ratio:9/16;object-fit:cover;border-radius:26px;border:1px solid var(--line);box-shadow:0 50px 100px -40px #000,0 0 60px -30px var(--accent);display:block}
+.phones img:nth-child(1){transform:rotateY(14deg) translateY(30px)}.phones img:nth-child(2){transform:translateY(-20px) scale(1.06);z-index:1}.phones img:nth-child(3){transform:rotateY(-14deg) translateY(30px)}
+.mini.two{max-width:760px}
+.posterbox{position:absolute;right:130px;top:230px;perspective:1600px}
+.posterbox .po{width:470px;border-radius:22px;border:1px solid var(--line);box-shadow:0 60px 120px -40px #000,0 0 80px -30px var(--accent);display:block;transform:rotateY(-10deg)}
+.posterbox .re{position:absolute;left:-150px;bottom:-40px;width:210px;border-radius:22px;border:1px solid var(--line);box-shadow:0 40px 80px -30px #000;transform:rotateY(12deg)}
+.gal{margin-top:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.gal figure{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(12px);transition:transform .35s}
+.gal figure:hover{transform:translateY(-8px) scale(1.03)}
+.gal img{display:block;width:100%;height:250px;object-fit:cover;object-position:top}
+.gal figcaption{padding:14px 18px 16px;font-size:25px;font-weight:700;color:var(--fg);letter-spacing:-.02em}
+.gal figcaption small{display:block;font-size:20px;font-weight:500;color:var(--muted);font-family:var(--font-mono);margin-top:2px}
 .thanks{margin-top:34px;font-size:38px!important;color:var(--text-2)}
 .endlinks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
 .endlinks a{font-size:23px;font-weight:700;color:var(--fg);text-decoration:none;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);transition:transform .25s,border-color .25s}
@@ -151,6 +169,16 @@ blockquote{font-family:var(--font-display)}
     </div>
   </section>
 
+  <!-- 5c -->
+  <section class="layout-top" data-scene="none" data-anim="none" data-title="쌓이는 영상" data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」 증빙 화면">
+    <span class="kicker" data-anim="fade">숏폼 자동 게시 · 유튜브 · 인스타그램</span>
+    <h2 data-anim="rise">두 채널에 영상이 쌓이기 시작했습니다</h2>
+    <div class="proof">
+      <figure data-anim="zoom" data-delay="300"><img src="img/yt-list.jpg" alt="낚맛 유튜브 채널 Shorts 목록"><figcaption>유튜브 · 낚맛 Shorts</figcaption></figure>
+      <figure data-step="1" data-anim="zoom"><img src="img/insta-reels.jpg" alt="인스타그램 nakmat_fishing 릴스 목록"><figcaption>인스타그램 · @nakmat_fishing 릴스</figcaption></figure>
+    </div>
+  </section>
+
   <!-- 6 -->
   <section class="layout-statement" data-scene="knot" data-offset="4.4,0,-1" data-scale="0.9" data-dim="0.9" data-title="배운 것">
     <blockquote data-anim="blur">자동화는 기능이 아니라<br><span class="hl">한 바퀴 도는 구조</span>라는 걸<br>배웠습니다</blockquote>
@@ -176,18 +204,20 @@ blockquote{font-family:var(--font-display)}
   </section>
 
   <!-- 8b -->
-  <section class="layout-statement" data-scene="network" data-offset="4.2,0,-1" data-dim="0.8" data-title="재료는 우리 데이터">
+  <section class="layout-statement" data-scene="none" data-title="재료는 우리 데이터">
     <span class="kicker">영상의 재료 · 낚맛 '박사' 시리즈</span>
     <blockquote data-anim="blur">“우리 고기 데이터 있니?”</blockquote>
-    <cite data-anim="rise" data-delay="500">이 질문에서 시작해, 회사 기록과 논문을 비교한 영상이 됐습니다</cite>
-    <div class="mini" data-step="1" data-anim="rise"><span><b>9.8만</b>회사 조과 기록</span><span><b>28편</b>비교한 논문</span><span><b>5종</b>영상 컨셉 스킬</span><span><b>4편</b>작업일마다 기획</span></div>
+    <cite data-anim="rise" data-delay="500">이 질문에서 시작해,<br>회사 기록과 논문을 비교한 영상이 됐습니다</cite>
+    <div class="phones"><img data-anim="zoom" data-delay="300" src="img/yt-MjkYArOprIE.jpg" alt="박사 시리즈 EP.01 영상 표지"><img data-anim="zoom" data-delay="450" src="img/yt-apYbv-7XJFY.jpg" alt="데이터 리포트 영상 표지: 40cm면 상위 13%"><img data-anim="zoom" data-delay="600" src="img/yt-di3H_5_HeHI.jpg" alt="데이터 리포트 영상 표지: 수온 편"></div>
+    <div class="mini two" data-step="1" data-anim="rise"><span><b>9.8만</b>회사 조과 기록</span><span><b>28편</b>비교한 논문</span><span><b>5종</b>영상 컨셉 스킬</span><span><b>4편</b>작업일마다 기획</span></div>
   </section>
 
   <!-- 9 -->
-  <section class="layout-statement" data-scene="blob" data-offset="4.3,0,-1" data-scale="0.9" data-title="운영">
+  <section class="layout-statement" data-scene="none" data-title="운영">
     <span class="kicker">지금의 운영 · 11.26</span>
-    <blockquote data-anim="blur" style="font-size:70px;max-width:21ch">“그냥 볼락 대회 열자. 홍보 영상 포스터도 만들어서 올리고 대회도 올리자”</blockquote>
-    <cite data-anim="rise" data-delay="600">이 한마디로 <b>대회 등록 · 포스터 · 11초 릴스 · 인스타 · 유튜브 게시</b>까지</cite>
+    <blockquote data-anim="blur" style="font-size:66px;max-width:15ch">“그냥 볼락 대회 열자. 홍보 영상 포스터도 만들어서 올리고 대회도 올리자”</blockquote>
+    <cite data-anim="rise" data-delay="600">이 한마디로 <b>대회 등록 · 포스터 · 11초 릴스<br>인스타 · 유튜브 게시</b>까지</cite>
+    <div class="posterbox" data-anim="zoom" data-delay="400"><img class="po" src="img/bolak-poster.jpg" alt="낚맛 12월 월간 퀘스트전 볼락 포스터"><img class="re" src="img/bolak-reel-5.jpg" alt="볼락 대회 11초 릴스 장면"></div>
   </section>
 
   <!-- 9b -->
@@ -233,6 +263,22 @@ blockquote{font-family:var(--font-display)}
       <div class="case" data-anim="zoom" data-delay="300"><div class="ph"><img src="../shots/bfp.jpg" alt="부산 피싱 패스 화면"></div><div class="tx"><small>7 ~ 8월</small><h3>부산 피싱 패스</h3><p>7.1 신청서 → 7.8 서류 합격 → 발표 → 8월 오픈</p></div></div>
       <div class="case" data-step="1" data-anim="zoom"><div class="ph"><img src="../shots/live-broadcast.jpg" alt="라이브 방송 화면"></div><div class="tx"><small>10.30 ~ 11.4</small><h3>라이브 판매 5일</h3><p>재고 → 예약 → 방송 → 접수 → 정산 · 품목 70개, 엑셀 972칸 대조</p></div></div>
       <div class="case" data-step="2" data-anim="zoom"><div class="ph"><img src="../shots/landing-web.jpg" alt="낚맛 2.0 랜딩 페이지"></div><div class="tx"><small>9월</small><h3>낚맛 2.0 랜딩</h3><p>앱 소개 페이지와 스토어 연결</p></div></div>
+    </div>
+  </section>
+
+  <!-- 11b -->
+  <section class="layout-top" data-scene="none" data-anim="none" data-title="그 밖에 만든 것">
+    <span class="kicker" data-anim="fade">홈페이지 · 시제품 · 홍보물 · 문서</span>
+    <h2 data-anim="rise">개발자 없이, 말로 만든 것들입니다</h2>
+    <div class="gal">
+      <figure data-anim="zoom" data-delay="250"><img src="../shots/f119.jpg" alt=""><figcaption>피싱119 통합 허브<small>낚시 도우미 모음</small></figcaption></figure>
+      <figure data-anim="zoom" data-delay="330"><img src="../shots/lucky.jpg" alt=""><figcaption>출조운세 사이트<small>오늘의 출조 운세</small></figcaption></figure>
+      <figure data-anim="zoom" data-delay="410"><img src="../shots/jjimeong.jpg" alt=""><figcaption>'찌멍' 시제품<small>3D 낚시 힐링 게임</small></figcaption></figure>
+      <figure data-anim="zoom" data-delay="490"><img src="../shots/company.jpg" alt=""><figcaption>커넥트제로 회사소개<small>회사소개 페이지</small></figcaption></figure>
+      <figure data-step="1" data-anim="zoom"><img src="../shots/tour.jpg" alt=""><figcaption>배스피싱 투어 예약<small>한 · 일 · 영 3개 언어</small></figcaption></figure>
+      <figure data-step="1" data-anim="zoom"><img src="../shots/t-bfp-mockup.jpg" alt=""><figcaption>피싱 패스 화면 목업<small>고객 시나리오</small></figcaption></figure>
+      <figure data-step="1" data-anim="zoom"><img src="../shots/t-bfp-poster.jpg" alt=""><figcaption>박람회 포스터<small>부산 피싱 패스</small></figcaption></figure>
+      <figure data-step="1" data-anim="zoom"><img src="../shots/detail-pages.jpg" alt=""><figcaption>제품 상세페이지<small>낚시용품 4편</small></figcaption></figure>
     </div>
   </section>
 
