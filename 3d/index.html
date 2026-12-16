@@ -1,0 +1,1154 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>[3D] AI로 일하는 낚시 회사</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 애플 리퀴드 글래스 콘셉트. 1920×1080 무대를 화면에 맞춰 축소, 뒤에는 천천히 흐르는 색 벽지, 위에는 유리 판.
+   장마다 프로젝트 유리 타일 → 누르면 화면 위에 유리 시트로 설명·과정·링크가 열림. 발표용 밝은 화면 하나로 고정. */
+:root{
+  --ink:#0B1020; --ink-2:#2E3854; --muted:#5A6583; --line:rgba(255,255,255,.65);
+  --accent:#0A6CFF; --c1:#FF6A4D; --c2:#7A4DFF; --c3:#F2A33A; --c4:#FF4F9A; --c5:#0A6CFF; --c6:#12B5A3; --c7:#64708F;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.66),rgba(255,255,255,.32));
+  --glass-strong:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.55));
+  --f-display:-apple-system,"SF Pro Display",BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --f-text:-apple-system,"SF Pro Text",BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --f-mono:"SF Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#E9EEF9;color:var(--ink);font-family:var(--f-text);-webkit-font-smoothing:antialiased;overflow:hidden}
+#bg{position:fixed;inset:0;overflow:hidden;background:#E9EEF9}
+#bg::before{content:"";position:absolute;inset:-20%;
+  background:
+    radial-gradient(38% 42% at 18% 22%,#6F8CFF 0,rgba(111,140,255,0) 70%),
+    radial-gradient(34% 40% at 84% 18%,#B98CFF 0,rgba(185,140,255,0) 70%),
+    radial-gradient(40% 44% at 78% 84%,#3CD7C6 0,rgba(60,215,198,0) 70%),
+    radial-gradient(36% 40% at 16% 86%,#FFB07A 0,rgba(255,176,122,0) 70%),
+    radial-gradient(30% 34% at 50% 52%,#FF8FC3 0,rgba(255,143,195,0) 70%);
+  animation:drift 48s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(-3%,2%) rotate(6deg) scale(1.06)}100%{transform:translate(2%,-2%) rotate(-4deg) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){#bg::before{animation:none}*{transition:none!important}}
+
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border:1.5px solid var(--line);box-shadow:0 30px 80px -24px rgba(28,40,96,.30),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -12px 30px rgba(255,255,255,.14);position:relative;overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 26%,rgba(255,255,255,0) 72%,rgba(255,255,255,.2) 100%)}
+.glass > *{position:relative}
+
+/* 무대 */
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+.slide{position:absolute;inset:0;padding:96px 120px;opacity:0;visibility:hidden;transition:opacity .35s ease}
+.slide.on{opacity:1;visibility:visible}
+.eye{font-family:var(--f-text);font-weight:600;font-size:26px;letter-spacing:.02em;color:var(--ink-2)}
+h1,h2,h3{font-family:var(--f-display);margin:0;letter-spacing:-.025em;text-wrap:balance}
+p{margin:0}
+.capsule{display:inline-flex;align-items:center;gap:10px;padding:12px 26px;border-radius:999px;font-weight:600;font-size:24px;color:var(--ink-2)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* 1 표지 */
+.s-title{display:grid;place-items:center}
+.s-title .card{border-radius:64px;padding:90px 110px 84px;width:1500px;display:grid;gap:30px}
+.s-title h1{font-size:132px;line-height:1.04;font-weight:800}
+.s-title h1 em{font-style:normal;background:linear-gradient(90deg,#0A6CFF,#7A4DFF 55%,#FF4F9A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s-title .sub{font-size:38px;color:var(--ink-2);line-height:1.45}
+.s-title .by{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+
+/* 2·13 맡기기 */
+.s-ask{display:grid;align-content:center;gap:44px}
+.s-ask h2{font-size:104px;line-height:1.08;font-weight:800}
+.s-ask .lead{font-size:38px;color:var(--ink-2);max-width:1300px;line-height:1.5}
+.promptbar{border-radius:999px;padding:30px 30px 30px 54px;display:flex;align-items:center;gap:28px;max-width:1500px}
+.promptbar .txt{flex:1;font-size:44px;font-weight:600;outline:none;min-width:0}
+.promptbar .txt:focus{text-decoration:underline;text-decoration-color:rgba(10,108,255,.4);text-underline-offset:10px}
+.promptbar .send{width:92px;height:92px;border-radius:50%;background:linear-gradient(160deg,#3D8BFF,#0A5BE0);display:grid;place-items:center;color:#fff;font-size:44px;box-shadow:0 14px 30px -10px rgba(10,91,224,.7),inset 0 2px 2px rgba(255,255,255,.5)}
+.hint{font-size:22px;color:var(--muted)}
+
+/* 3 타임라인 */
+.s-start h2{font-size:92px;line-height:1.1;font-weight:800;margin-bottom:56px}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;margin-bottom:46px}
+.tl .m{border-radius:36px;padding:30px 28px;display:grid;gap:12px;align-content:start;min-height:300px}
+.tl .m b{font-family:var(--f-display);font-size:56px;font-weight:800;letter-spacing:-.03em}
+.tl .m p{font-size:25px;line-height:1.45;color:var(--ink-2)}
+.tl .m.first{background:var(--glass-strong)}
+.tl .m.first b{color:var(--accent)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.nums div{border-radius:36px;padding:28px 34px;display:grid;gap:4px}
+.nums b{font-family:var(--f-display);font-size:88px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.nums span{font-size:25px;color:var(--ink-2);font-weight:600}
+
+/* 4 지금의 클로드 */
+.s-now h2{font-size:92px;font-weight:800;margin-bottom:50px}
+.now{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.now .k{border-radius:40px;padding:36px 34px;display:grid;gap:18px;align-content:start;min-height:620px}
+.now .k h3{font-size:42px;font-weight:800}
+.now .k .big{font-family:var(--f-display);font-size:96px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.now .k ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.now .k li{font-size:25px;line-height:1.4;color:var(--ink-2);padding-left:22px;position:relative}
+.now .k li::before{content:"";position:absolute;left:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--tint,var(--accent))}
+
+/* 장 */
+.s-ch{display:grid;grid-template-columns:520px 1fr;gap:40px}
+.s-ch .side{border-radius:48px;padding:50px 46px;display:grid;align-content:start;gap:22px}
+.s-ch .no{font-family:var(--f-display);font-size:120px;font-weight:800;line-height:.9;letter-spacing:-.05em;color:var(--tint)}
+.s-ch .side h2{font-size:76px;font-weight:800;line-height:1.08}
+.s-ch .side .intro{font-size:30px;line-height:1.5;color:var(--ink-2)}
+.s-ch .side .other{border-top:1.5px solid rgba(255,255,255,.7);padding-top:22px;font-size:25px;line-height:1.5;color:var(--ink-2)}
+.s-ch .side .other b{display:block;font-size:20px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.s-ch .side .cnt{font-size:22px;color:var(--muted);font-weight:600}
+.tiles{display:grid;gap:22px;align-content:start}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:34px;padding:26px 28px 22px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;min-width:0;transition:transform .2s ease, box-shadow .2s ease}
+.tile:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 36px 80px -24px rgba(28,40,96,.4),inset 0 1px 1px rgba(255,255,255,.95)}
+.tile:focus-visible{outline:4px solid var(--accent);outline-offset:4px}
+.tile h3{font-size:31px;font-weight:800;line-height:1.25}
+.tile p{font-size:22px;line-height:1.45;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tile .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:19px;color:var(--muted);font-weight:600}
+.tile .ft .ln{color:var(--tint)}
+.tile.feat{background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 26%,rgba(255,255,255,.75)),rgba(255,255,255,.4))}
+.tile .star{font-size:18px;font-weight:700;color:var(--tint);letter-spacing:.04em}
+
+/* 배운 것 */
+.s-learn h2{font-size:92px;font-weight:800;margin-bottom:40px}
+.lessons{display:grid;gap:18px}
+.lesson{border-radius:36px;padding:26px 40px;display:grid;grid-template-columns:90px 1fr;gap:4px 26px;align-items:center}
+.lesson .n{font-family:var(--f-display);font-size:68px;font-weight:800;line-height:1;color:var(--accent);grid-row:1/3}
+.lesson h3{font-size:42px;font-weight:800}
+.lesson p{font-size:25px;color:var(--ink-2);line-height:1.45}
+
+/* 마무리 */
+.s-end{display:grid;place-items:center}
+.s-end .card{border-radius:64px;padding:80px 100px;width:1500px;display:grid;gap:34px;text-align:center;justify-items:center}
+.s-end h2{font-size:140px;font-weight:800;line-height:1}
+.s-end .sub{font-size:36px;color:var(--ink-2)}
+.endlinks{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.endlinks a{text-decoration:none;color:var(--ink);border-radius:999px;padding:16px 30px;font-size:26px;font-weight:700}
+
+/* 조작 막대 (무대 밖) */
+#ctrl{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;border-radius:999px;padding:6px;display:flex;align-items:center;gap:4px;opacity:.35;transition:opacity .25s}
+#ctrl:hover,#ctrl:focus-within{opacity:1}
+#ctrl button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ink)}
+#ctrl button:hover{background:rgba(255,255,255,.6)}
+#ctrl button:focus-visible{outline:2px solid var(--accent)}
+#ctrl .pg{font:600 14px/1 var(--f-text);padding:0 10px;color:var(--ink-2);font-variant-numeric:tabular-nums;min-width:66px;text-align:center}
+#prog{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:4px;background:linear-gradient(90deg,#0A6CFF,#7A4DFF,#FF4F9A);z-index:10;transition:width .3s}
+
+/* 유리 시트 (무대 밖, 반응형) */
+#sheetWrap{position:fixed;inset:0;z-index:30;background:rgba(18,24,52,.22);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#sheet{width:min(1180px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:36px;padding:clamp(22px,3.4vw,44px);display:grid;gap:22px;background:var(--glass-strong);outline:none}
+.sh-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);color:var(--ink-2);white-space:nowrap}
+.chip.t{color:#fff;background:var(--tint);border-color:transparent}
+.sbtn{all:unset;cursor:pointer;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);color:var(--ink)}
+.sbtn:hover{background:#fff}
+.sbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sbtn[disabled]{opacity:.35;pointer-events:none}
+#sheet h2{font-size:clamp(30px,4.4vw,52px);font-weight:800;line-height:1.15}
+#sheet .d{font-size:clamp(16px,1.8vw,20px);color:var(--ink-2)}
+.sh-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.sh-grid{grid-template-columns:minmax(0,1fr)}}
+.sh-main{display:grid;gap:18px;min-width:0}
+.sum{font-size:17.5px;line-height:1.75;max-width:62ch}
+.said{border-left:5px solid var(--tint);padding:4px 0 4px 16px;display:grid;gap:4px}
+.lbl{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.said q{quotes:none;font-family:var(--f-display);font-size:clamp(21px,2.6vw,28px);font-weight:800;line-height:1.35}
+.said q::before{content:"“"} .said q::after{content:"”"}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+ol.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;font-size:15.5px;line-height:1.6}
+ol.steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:rgba(255,255,255,.85);color:var(--ink-2);border:1px solid rgba(255,255,255,1)}
+ol.steps li.x::before{background:#FF6A4D;color:#fff;border-color:#FF6A4D}
+ol.steps .xt{font-size:11.5px;font-weight:800;color:#C2381F;background:rgba(255,106,77,.16);padding:2px 8px;border-radius:999px;margin-right:8px}
+.sh-side{display:grid;gap:14px;min-width:0}
+.bignum{border-radius:26px;padding:20px 22px;display:grid;gap:4px;background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 30%,rgba(255,255,255,.8)),rgba(255,255,255,.5));border:1px solid rgba(255,255,255,.9)}
+.bignum b{font-family:var(--f-display);font-size:clamp(40px,5.4vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.bignum span{font-size:14px;font-weight:600;color:var(--ink-2)}
+.box{border-radius:24px;padding:16px;display:grid;gap:10px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9)}
+.links{display:grid;gap:8px}
+.links a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-decoration:none;color:#fff;background:linear-gradient(160deg,#3D8BFF,#0A5BE0);padding:12px 16px;border-radius:18px;box-shadow:inset 0 1px 1px rgba(255,255,255,.45)}
+.links a:hover{filter:brightness(1.08)}
+.links a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.links a b{font-weight:700;font-size:15px;min-width:0}
+.links a span{font-size:12px;opacity:.85;grid-column:1;overflow-wrap:anywhere}
+.links a i{font-style:normal;font-weight:800;grid-row:1/3;grid-column:2}
+.links .none,.links .note{color:var(--muted);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sh-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.9);padding-top:14px}
+.sh-foot .k{font-size:12.5px;color:var(--muted)}
+.links a.pathlink{background:linear-gradient(160deg,#5B6784,#3A4562)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink);max-width:calc(100% - 32px);background:var(--glass-strong)}
+@media (max-width:640px){.sh-foot .k{display:none}}
+
+/* 타일 대비 보강 */
+.tile{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.52))}
+.tile.feat{background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 26%,rgba(255,255,255,.82)),rgba(255,255,255,.52))}
+
+/* 한글 줄바꿈 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+
+/* 창업 특강 추가 */
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rc{border-radius:30px;padding:24px 28px;display:grid;gap:8px;align-content:start;min-height:230px}
+.rc .ev{font-size:21px;line-height:1.45;color:var(--ink-2)}
+.rc .ev b{color:#C2381F;font-weight:700;margin-right:6px}
+.rc h3{font-size:31px;font-weight:800;line-height:1.25}
+.rc .q{font-size:20px;color:var(--muted);font-style:normal}
+.s-rules h2,.s-tips h2,.s-week h2{font-size:84px;font-weight:800;margin-bottom:34px}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tc{border-radius:32px;padding:28px 30px;display:grid;gap:10px;align-content:start;min-height:300px}
+.tc .n{font-family:var(--f-display);font-size:58px;font-weight:800;line-height:1;color:var(--accent)}
+.tc h3{font-size:31px;font-weight:800;line-height:1.25}
+.tc p{font-size:22px;line-height:1.5;color:var(--ink-2)}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.wc{border-radius:40px;padding:38px 36px;display:grid;gap:16px;align-content:start;min-height:520px}
+.wc .when{justify-self:start;font-size:20px;font-weight:700;padding:8px 18px;border-radius:999px;color:#fff;background:linear-gradient(160deg,#3D8BFF,#0A5BE0)}
+.wc h3{font-size:40px;font-weight:800;line-height:1.25}
+.wc p{font-size:25px;line-height:1.55;color:var(--ink-2)}
+.wc .say{font-size:23px;line-height:1.5;padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.95)}
+
+/* 성과공유회 추가 */
+.s-auto h2{margin-bottom:28px}
+.tl.flow{gap:14px;margin-bottom:30px}
+.tl.flow .m{min-height:250px;padding:26px 20px;border-radius:30px;gap:8px}
+.tl.flow .m b{font-size:44px;color:var(--muted)}
+.tl.flow .m.first b{color:var(--accent)}
+.tl.flow .m h3{font-size:31px;font-weight:800;line-height:1.2;word-break:keep-all}
+.tl.flow .m p{font-size:21px;line-height:1.35;word-break:keep-all}
+.s-auto .wc{min-height:400px;padding:30px 32px;gap:12px}
+.s-auto .wc h3{font-size:36px;word-break:keep-all}
+.s-auto .wc p{font-size:24px;line-height:1.5}
+.s-auto .wc .say{font-size:21px}
+.s-auto .nums div{padding:20px 30px}
+.s-auto .nums b{font-size:64px}
+.s-auto .nums span{font-size:22px}
+.s-goal .wc{min-height:560px;gap:20px}
+.s-goal .wc h3{font-size:44px;word-break:keep-all}
+.s-goal .wc p{font-size:27px;line-height:1.45;word-break:keep-all;padding:18px 22px;border-radius:22px;background:rgba(255,255,255,.55)}
+.s-goal .wc p b{display:block;font-size:20px;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.s-goal .wc p.to{background:rgba(255,255,255,.88)}
+.s-goal .wc p.to b{color:var(--accent)}
+.s-end h2{font-size:128px;line-height:1.08}
+/* 만능 대표 추가 */
+.jt{font-size:44px;font-weight:800;line-height:1.2}
+.tl .m p{font-size:28px}
+.s-tools h2,.s-tower h2{font-size:84px;font-weight:800;margin-bottom:34px}
+.tools4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.tool{border-radius:36px;padding:22px 24px 26px;display:grid;gap:10px;align-content:start}
+.shot{border-radius:22px;overflow:hidden;height:400px;background:#0e1319}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.shot.ph{display:grid;place-items:center;font-family:var(--f-mono);font-size:34px;color:#9bb0ff;background:linear-gradient(160deg,#141a2b,#0e1322)}
+.tool h3{font-size:38px;font-weight:800;margin-top:8px}
+.tool p{font-size:24px;color:var(--ink-2)}
+.mk2{justify-self:start;font-size:19px;font-weight:700;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);color:var(--ink-2)}
+.tw{display:grid;grid-template-columns:1.9fr 1fr;gap:40px;align-items:center;height:100%}
+.shot.big{height:auto;border-radius:36px;padding:14px;background:rgba(255,255,255,.5)}
+.shot.big img{border-radius:24px;height:auto;object-fit:contain}
+.twside{display:grid;gap:18px;align-content:center}
+.twside h2{margin-bottom:10px}
+.kw{border-radius:30px;padding:22px 28px;display:grid;gap:2px}
+.kw b{font-family:var(--f-display);font-size:60px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
+.kw span{font-size:24px;color:var(--ink-2);font-weight:600}
+.wc p{line-height:1.7}
+
+/* 움직임 */
+.slide{transform:scale(1.035);filter:blur(10px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),filter .7s ease}
+.slide.on{transform:none;filter:none}
+#bg{transition:filter 1.6s ease, transform 1.6s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(46px) scale(.96);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.08)}100%{opacity:1;transform:none}}
+.mv{animation:rise .95s cubic-bezier(.22,1,.36,1) backwards}
+.mv.pop{animation-name:pop;animation-duration:.7s}
+#rot{display:inline-block;min-width:6em}
+#rot.out{animation:rotOut .35s ease forwards}
+#rot.in{animation:rotIn .55s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes rotOut{to{opacity:0;transform:translateY(-34px) rotateX(50deg);filter:blur(8px)}}
+@keyframes rotIn{from{opacity:0;transform:translateY(40px) rotateX(-50deg);filter:blur(8px)}}
+.jline{height:6px;border-radius:999px;background:rgba(255,255,255,.55);margin:0 0 22px;overflow:hidden}
+.jline i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#0A6CFF,#7A4DFF 55%,#FF4F9A)}
+.slide.on .jline i{animation:grow 2.4s cubic-bezier(.22,1,.36,1) .3s forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.s-start h2{margin-bottom:34px}
+.shot.big{animation:floaty 7s ease-in-out infinite alternate}
+@keyframes floaty{from{transform:translateY(0) rotate(-.4deg)}to{transform:translateY(-14px) rotate(.4deg)}}
+.tile:hover{transform:translateY(-8px) scale(1.02) rotate(-.4deg)}
+#sheet{animation:sheetUp .6s cubic-bezier(.22,1,.36,1)}
+@keyframes sheetUp{from{opacity:0;transform:translateY(50px) scale(.97)}}
+#sheetWrap{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.slide{transform:none;filter:none}.mv,.shot.big,#sheet,#sheetWrap,#rot.in,#rot.out{animation:none!important}.slide.on .jline i{animation:none;transform:none}}
+
+.glass::before{z-index:0;opacity:.55}
+.glass > *{z-index:1}
+.s-ch .side h2,.s-ch .side .no{position:relative;z-index:2}
+
+.simg{border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.9)}
+.simg img{display:block;width:100%;height:auto}
+.smore{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.smore img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.9)}
+.timg{border-radius:18px;overflow:hidden;height:150px}
+.timg img{width:100%;height:100%;object-fit:cover;object-position:center 55%;display:block}
+.tile:has(.timg){grid-template-rows:auto auto 1fr auto}
+
+/* 회사 소개 · 연혁 */
+.s-co .tl .m{min-height:250px}.s-co .tl .m b{font-size:60px}.s-co .nums b{font-size:76px}
+.s-hist .tl{gap:16px;margin-bottom:0}.s-hist .tl .m{padding:26px 22px;min-height:560px;gap:14px;border-radius:30px}
+.s-hist .tl .m b{font-size:50px}.s-hist .tl .m p{font-size:22px;line-height:1.3;padding-top:11px;border-top:1px solid rgba(20,30,60,.1);word-break:keep-all}
+</style>
+
+<div id="bg" aria-hidden="true"></div>
+<canvas id="three" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .8s"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+(function(){
+  var cv=document.getElementById("three");
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:"high-performance"});}catch(e){cv.remove();return;}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  var scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(55,1,0.1,100);
+  var low=(navigator.hardwareConcurrency||8)<=4||/Mobi|Android/i.test(navigator.userAgent);
+  var N=low?3200:6400;
+  // 모양들
+  function rnd(a,b){return a+Math.random()*(b-a);}
+  function gen(kind){
+    var a=new Float32Array(N*3),i,x,y,z;
+    for(i=0;i<N;i++){
+      var u=i/N, t, r;
+      switch(kind){
+        case "galaxy": var arm=i%4; r=Math.pow(Math.random(),0.6)*8; t=arm*Math.PI/2+r*0.9+rnd(-.35,.35);
+          x=Math.cos(t)*r; z=Math.sin(t)*r; y=rnd(-.3,.3)*(1.4-r/8); break;
+        case "helix": t=u*Math.PI*14; var s=(i%2?Math.PI:0); r=1.7+rnd(-.12,.12);
+          x=Math.cos(t+s)*r; z=Math.sin(t+s)*r; y=(u-.5)*9; break;
+        case "sphere": t=Math.acos(2*Math.random()-1); var p=Math.random()*Math.PI*2; r=3.1+rnd(-.05,.05);
+          x=r*Math.sin(t)*Math.cos(p); y=r*Math.cos(t); z=r*Math.sin(t)*Math.sin(p); break;
+        case "globe": var lines=18, k=i%lines, q=Math.random()*Math.PI*2; r=3.2;
+          if(i%2){var la=(k/lines-.5)*Math.PI; x=r*Math.cos(la)*Math.cos(q); y=r*Math.sin(la); z=r*Math.cos(la)*Math.sin(q);}
+          else{var lo=k/lines*Math.PI*2, la2=(Math.random()-.5)*Math.PI; x=r*Math.cos(la2)*Math.cos(lo); y=r*Math.sin(la2); z=r*Math.cos(la2)*Math.sin(lo);} break;
+        case "torus": t=Math.random()*Math.PI*2; var p2=Math.random()*Math.PI*2, R=3, rr=1.05;
+          x=(R+rr*Math.cos(p2))*Math.cos(t); y=rr*Math.sin(p2); z=(R+rr*Math.cos(p2))*Math.sin(t); break;
+        case "wave": var g=Math.ceil(Math.sqrt(N)), gx=i%g, gz=Math.floor(i/g);
+          x=(gx/g-.5)*12; z=(gz/g-.5)*12; y=Math.sin(x*.8)*.6+Math.cos(z*.7)*.6-1; break;
+        case "cube": var c=Math.round(Math.cbrt(N)), cx=i%c, cy=Math.floor(i/c)%c, cz=Math.floor(i/(c*c));
+          x=(cx/(c-1)-.5)*5; y=(cy/(c-1)-.5)*5; z=(cz/(c-1)-.5)*5; if(!isFinite(z)||Math.abs(z)>2.6){z=rnd(-2.5,2.5);} break;
+        default: // rings (궤도)
+          var ring=i%5; r=1.4+ring*0.75; t=Math.random()*Math.PI*2;
+          x=Math.cos(t)*r; z=Math.sin(t)*r; y=Math.sin(t*2+ring)*0.18+(ring-2)*0.05;
+      }
+      a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z;
+    }
+    return a;
+  }
+  var KINDS=["galaxy","helix","rings","sphere","wave","torus","cube","globe"], SH={};
+  KINDS.forEach(function(k){SH[k]=gen(k);});
+  // 슬라이드 이름 → 모양
+  var BY={"표지":"galaxy","회사 소개":"rings","사업 성과":"helix","여정":"wave","AI 마케팅팀":"torus","말 한 줄로 연 대회":"rings",
+    "지표도 AI가 읽는다":"wave","관제탑":"cube","2027 목표":"globe","질문":"galaxy"};
+  var CHS=["sphere","torus","cube","helix","wave","rings","sphere","torus","cube","globe"];
+  // 점 텍스처
+  var tc=document.createElement("canvas");tc.width=tc.height=64;var g2=tc.getContext("2d"),gr=g2.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.35,"rgba(255,255,255,.9)");gr.addColorStop(1,"rgba(255,255,255,0)");g2.fillStyle=gr;g2.fillRect(0,0,64,64);
+  var tex=new THREE.CanvasTexture(tc);
+  var pal=["#0A6CFF","#7A4DFF","#FF4F9A","#12B5A3","#6F8CFF","#B98CFF"].map(function(h){return new THREE.Color(h);});
+  var col=new Float32Array(N*3),seed=new Float32Array(N);
+  for(var i=0;i<N;i++){var c=pal[i%pal.length];col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;seed[i]=Math.random()*6.283;}
+  var geo=new THREE.BufferGeometry(), pos=new Float32Array(SH.galaxy);
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  var mat=new THREE.PointsMaterial({size:low?0.11:0.085,map:tex,vertexColors:true,transparent:true,opacity:.78,depthWrite:false,sizeAttenuation:true});
+  var pts=new THREE.Points(geo,mat);scene.add(pts);
+  // 깊이감: 큰 와이어 도형
+  var wire=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(7.5,1)),new THREE.LineBasicMaterial({color:0x7A4DFF,transparent:true,opacity:.10}));
+  scene.add(wire);
+  var from=new Float32Array(pos),to=SH.galaxy,t0=-1,DUR=1700;
+  var camFrom=new THREE.Vector3(0,7.5,5.5),camTo=camFrom.clone(),camNow=camFrom.clone(),ct0=-1;
+  cam.position.copy(camNow);
+  function camFor(idx,name){if(name==="표지"||name==="질문")return new THREE.Vector3(0,7.5,5.5);var a=idx*0.62, r=8.6+(idx%3)*0.9, y=1.6+Math.sin(idx*1.3)*1.6;return new THREE.Vector3(Math.sin(a)*r,y,Math.cos(a)*r);}
+  var cur=-1;
+  function onSlide(idx,name,isCh,chNo){
+    if(idx===cur)return;cur=idx;
+    var k=BY[name]||(isCh?CHS[chNo%CHS.length]:KINDS[idx%KINDS.length]);
+    from.set(pos);to=SH[k];t0=performance.now();
+    camFrom.copy(camNow);camTo=camFor(idx,name);ct0=t0;
+  }
+  var slides=[].slice.call(document.querySelectorAll("#stage .slide"));
+  function scan(){var chNo=0;slides=[].slice.call(document.querySelectorAll("#stage .slide"));
+    slides.forEach(function(s,k){var isCh=s.classList.contains("s-ch");if(s.classList.contains("on"))onSlide(k,s.dataset.name,isCh,chNo);if(isCh)chNo++;});}
+  new MutationObserver(scan).observe(document.getElementById("stage"),{subtree:true,attributes:true,attributeFilter:["class"]});
+  setTimeout(scan,50);
+  var mx=0,my=0;window.addEventListener("pointermove",function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;});
+  function size(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  window.addEventListener("resize",size);size();
+  function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+  var on=true;
+  document.addEventListener("keydown",function(e){if(e.key==="b"||e.key==="B"||e.key==="ㅠ"){on=!on;cv.style.opacity=on?"1":"0";}});
+  var last=performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(!on)return;
+    var dt=Math.min(50,now-last);last=now;
+    var k=t0<0?1:Math.min(1,(now-t0)/DUR), e=ease(k), tm=now*0.001;
+    var wob=reduce?0:0.06;
+    for(var i=0,j=0;i<N;i++,j+=3){
+      var w=Math.sin(tm*1.3+seed[i])*wob;
+      pos[j]=from[j]+(to[j]-from[j])*e+w;pos[j+1]=from[j+1]+(to[j+1]-from[j+1])*e+Math.cos(tm+seed[i])*wob;pos[j+2]=from[j+2]+(to[j+2]-from[j+2])*e;
+    }
+    geo.attributes.position.needsUpdate=true;
+    if(!reduce){pts.rotation.y+=dt*0.00008;wire.rotation.y-=dt*0.00004;wire.rotation.x+=dt*0.00002;}
+    var ck=ct0<0?1:ease(Math.min(1,(now-ct0)/2200));camNow.lerpVectors(camFrom,camTo,ck);
+    cam.position.set(camNow.x+mx*1.2,camNow.y-my*0.8,camNow.z);cam.lookAt(0,0,0);
+    renderer.render(scene,cam);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<div id="prog"></div>
+<div id="viewport"><div id="stage">
+
+  <section class="slide s-title" data-name="표지">
+    <div class="card glass">
+      <p class="eye">2026 스테이금정 스케일-업 성과공유회</p>
+      <h1>AI와 함께라면,<br><em id="rot">어떤 업무든</em></h1>
+      <p class="sub">금정 청년 로컬 창업가 정착 지원사업 · AI 통합 마케팅 자동화</p>
+      <div class="by"><span class="capsule glass"><span class="dot"></span>이승엽 · (주)커넥트제로 대표</span></div>
+    </div>
+  </section>
+
+  <section class="slide s-start s-co" data-name="회사 소개">
+    <p class="eye">(주)커넥트제로 · 부산 · 2021 설립</p>
+    <h2>낚시 데이터로 서비스를 만드는 회사</h2>
+    <div class="tl" style="grid-template-columns:repeat(3,1fr)">
+      <div class="m glass first"><b>낚맛</b><h3 class="jt">낚시 전문 앱</h3><p>날씨 · 물때 · 조황 지도<br>출조 계획 · 조과 기록 · 대회</p></div>
+      <div class="m glass"><b>피싱픽</b><h3 class="jt">낚시인 × 지역 낚시점</h3><p>데이터로 손님과 매장 연결</p></div>
+      <div class="m glass"><b>부산 피싱 패스</b><h3 class="jt">외국인 낚시 관광</h3><p>다국어 안내 · 웰컴 패스</p></div>
+    </div>
+    <div class="nums">
+      <div class="glass"><b>90,000+</b><span>독점 조과 데이터 (건)</span></div>
+      <div class="glass"><b>88,500</b><span>대회 · 챌린지 누적 참여 (명)</span></div>
+      <div class="glass"><b>39,000+</b><span>앱 누적 다운로드</span></div>
+      <div class="glass"><b>7,900</b><span>낚시 포인트 정보 (곳)</span></div>
+    </div>
+  </section>
+
+
+  <section class="slide s-start" data-name="사업 성과">
+    <p class="eye">금정 청년 로컬 창업가 정착 지원사업 · 2026.5.26 선정</p>
+    <h2>AI 통합 마케팅 자동화 서비스</h2>
+    <div class="jline" aria-hidden="true"><i></i></div>
+    <div class="tl" style="grid-template-columns:repeat(5,1fr)">
+      <div class="m glass"><b>5.26</b><h3 class="jt">최종 선정</h3><p>발표평가 통과</p></div>
+      <div class="m glass"><b>7.3</b><h3 class="jt">집행 승인</h3><p>지원금 집행계획</p></div>
+      <div class="m glass"><b>7.22</b><h3 class="jt">용역 계약</h3><p>MVP 개발 착수</p></div>
+      <div class="m glass"><b>8.24</b><h3 class="jt">MVP 개발</h3><p>기능 6종 완성</p></div>
+      <div class="m glass first"><b>8.26</b><h3 class="jt">검수 완료</h3><p>피싱픽 · 낚맛 적용</p></div>
+    </div>
+    <div class="nums">
+      <div class="glass"><b>MVP 1식</b><span>기능 6종 · 실행화면 10종</span></div>
+      <div class="glass"><b>1,000만</b><span>지원금 전액 집행 (원)</span></div>
+      <div class="glass"><b>2</b><span>숏폼 자동 게시 채널 (유튜브 · 인스타)</span></div>
+      <div class="glass"><b>DAU 36%↑</b><span>영상 · 마케팅 자동화 적용 후</span></div>
+    </div>
+  </section>
+
+  <section class="slide s-start" data-name="여정">
+    <p class="eye">여기까지 온 길</p>
+    <h2>채팅에서 자체 AI 모델까지</h2>
+    <div class="jline" aria-hidden="true"><i></i></div>
+    <div class="tl" style="grid-template-columns:repeat(4,1fr)">
+      <div class="m glass first"><b>01</b><h3 class="jt">AI와 대화</h3><p>ChatGPT에게 묻기</p></div>
+      <div class="m glass"><b>02</b><h3 class="jt">바이브코딩</h3><p>말로 서비스 제작</p></div>
+      <div class="m glass"><b>03</b><h3 class="jt">에이전트</h3><p>맡기고 자동화</p></div>
+      <div class="m glass"><b>04</b><h3 class="jt">자체 소형언어모델</h3><p>회사 전용 AI</p></div>
+    </div>
+    <div class="nums">
+      <div class="glass"><b>79+</b><span>클로드와 만든 것 (10월 기준)</span></div>
+      <div class="glass"><b>10</b><span>직접 만든 스킬</span></div>
+      <div class="glass"><b>50+</b><span>지적에서 쌓인 규칙과 메모</span></div>
+      <div class="glass"><b>3</b><span>지금 운영 중인 서비스</span></div>
+    </div>
+  </section>
+
+  <section class="slide s-start s-auto" data-name="AI 마케팅팀">
+    <p class="eye">최근 자동화 ① · 마케팅 · 11.24 ~</p>
+    <h2>AI 마케팅팀</h2>
+    <div class="jline" aria-hidden="true"><i></i></div>
+    <div class="tl flow" style="grid-template-columns:repeat(7,1fr)">
+      <div class="m glass"><b>1</b><h3>성과 분석</h3><p>지난 영상 수치</p></div>
+      <div class="m glass"><b>2</b><h3>연구 · 훅</h3><p>낚맛 데이터 · 논문</p></div>
+      <div class="m glass"><b>3</b><h3>기획안</h3><p>박사 · 데이터 리포트</p></div>
+      <div class="m glass first"><b>4</b><h3>대표 OK</h3><p>사람 승인</p></div>
+      <div class="m glass"><b>5</b><h3>제작</h3><p>영상 · 이미지 · 음성</p></div>
+      <div class="m glass first"><b>6</b><h3>"올려줘"</h3><p>사람 승인</p></div>
+      <div class="m glass"><b>7</b><h3>게시</h3><p>유튜브 · 인스타</p></div>
+    </div>
+    <div class="nums">
+      <div class="glass"><b>6</b><span>역할별 AI + 팀장 AI</span></div>
+      <div class="glass"><b>4편</b><span>작업일마다 기획 (배스 · 바다)</span></div>
+      <div class="glass"><b>22</b><span>게시한 영상 (11.20 ~ 12.9)</span></div>
+      <div class="glass"><b>9,607</b><span>인스타 박사 EP.04 · 18.5시간 조회</span></div>
+    </div>
+  </section>
+
+  <section class="slide s-week s-auto" data-name="말 한 줄로 연 대회">
+    <p class="eye">최근 자동화 ② · 운영 · 11.26</p>
+    <h2>말 한 줄로 연 대회</h2>
+    <div class="wgrid">
+      <div class="wc glass"><span class="when">지시</span><h3>12월 월간 볼락 퀘스트전</h3><p class="say">"그냥 볼락 대회 열자 인스타에 올릴 홍보 영상 포스터도 만들어서 올리고 대회도 올리자"</p><p>12.1 ~ 12.31 · 참가 무료</p></div>
+      <div class="wc glass"><span class="when">Aside · 브라우저 AI</span><h3>관리자에서 대회 등록</h3><p>지난 대회 설정 읽기<br>새 대회 시험 입력<br>대표 OK → 등록 → 저장값 재확인</p><p>로그인은 대표가 직접</p></div>
+      <div class="wc glass"><span class="when">마케팅팀 AI</span><h3>홍보물까지 한 번에</h3><p>대표 이미지 · 계측 안내 이미지<br>포스터 · 11초 릴스<br>인스타 · 유튜브 게시</p></div>
+    </div>
+    <div class="nums" style="margin-top:22px">
+      <div class="glass"><b>1</b><span>AI가 등록한 대회</span></div>
+      <div class="glass"><b>33</b><span>쇼핑몰 상품 품절 처리</span></div>
+      <div class="glass"><b>343</b><span>상품 최저가 비교</span></div>
+      <div class="glass"><b>주문 → 송장</b><span>택배 접수 · 송장 입력</span></div>
+    </div>
+  </section>
+
+  <section class="slide s-week s-auto" data-name="지표도 AI가 읽는다">
+    <p class="eye">최근 자동화 ③ · 분석 · 11.24 ~</p>
+    <h2>지표도 AI가 읽는다</h2>
+    <div class="wgrid">
+      <div class="wc glass"><span class="when">지금</span><h3>관리자 통계 판독</h3><p>가입 · 활성 · 조과 · 사용자 행동<br>앱 실행 → 기록 화면 → 기록 등록<br>구글 플레이 유입 경로</p></div>
+      <div class="wc glass"><span class="when">찾아낸 것</span><h3>가입 경로 측정 시작</h3><p>유입 출처 꼬리표 반영 (11.25)<br>nakmat.com 측정 도구 설치<br>검색 노출 점검 → 개발자에게 요청</p></div>
+      <div class="wc glass"><span class="when" style="background:linear-gradient(160deg,#9A7BFF,#6A3DF0)">다음</span><h3>매주 자동 보고</h3><p>유저 행동반경 분석<br>퍼널 분석<br>성과 → 다음 기획에 반영</p></div>
+    </div>
+    <div class="nums" style="margin-top:22px">
+      <div class="glass"><b>5</b><span>읽는 통계 화면</span></div>
+      <div class="glass"><b>2</b><span>성과 보고서 (11.24 · 12.7)</span></div>
+      <div class="glass"><b>173</b><span>지역 + 어종 검색 페이지</span></div>
+      <div class="glass"><b>223</b><span>사이트맵 전수 점검 (쪽)</span></div>
+    </div>
+  </section>
+
+
+
+  <section class="slide s-tower" data-name="관제탑">
+    <div class="tw">
+      <div class="shot big glass"><img src="../shots/tower.png" alt="클로드 관제탑 화면: 맥미니와 맥북의 세션 목록"></div>
+      <div class="twside">
+        <p class="eye">일이 너무 많아져서</p>
+        <h2>클로드 관제탑</h2>
+        <div class="kw glass"><b>3</b><span>맥미니 · 맥북 · 휴대폰</span></div>
+        <div class="kw glass"><b>15초</b><span>자동 새로고침</span></div>
+        <div class="kw glass"><b>한눈에</b><span>답 기다림 · 멈춤 · 원격 끊김</span></div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <section class="slide s-week s-goal" data-name="2027 목표">
+    <p class="eye">2027 목표</p>
+    <h2>앱 서비스 자동화</h2>
+    <div class="wgrid">
+      <div class="wc glass"><span class="when">마케팅 자동화</span><h3>만들고 올리고 되짚기</h3><p class="cur"><b>지금</b>기획 OK · "올려줘" 두 번 승인</p><p class="to"><b>2027</b>트렌드 분석 → 제작 → 게시 → 성과 반영이 한 바퀴</p></div>
+      <div class="wc glass"><span class="when">운영 자동화</span><h3>대회 · 이벤트 · 주문</h3><p class="cur"><b>지금</b>말로 시키면 그때 처리</p><p class="to"><b>2027</b>월간 대회 · 공지 · 주문 처리가 정해진 날에</p></div>
+      <div class="wc glass"><span class="when">분석 자동화</span><h3>행동반경 · 퍼널</h3><p class="cur"><b>지금</b>필요할 때 한 번씩 판독</p><p class="to"><b>2027</b>매주 자동 보고 → 마케팅 · 운영으로 연결</p></div>
+    </div>
+  </section>
+
+  <section class="slide s-end" data-name="질문">
+    <div class="card glass">
+      <h2>앱이 스스로<br>돌아가게</h2>
+      <p class="sub">2027 · 앱 서비스 자동화</p>
+      <div class="endlinks">
+        <a class="glass" href="https://fishing-119.deanlee1113.workers.dev/" target="_blank" rel="noopener">피싱119</a>
+        <a class="glass" href="https://jjimeong.pages.dev" target="_blank" rel="noopener">찌멍</a>
+        <a class="glass" href="https://b-fishingpass.com" target="_blank" rel="noopener">부산 피싱 패스</a>
+        <a class="glass" href="https://www.youtube.com/channel/UC1VbA8MfixpPBPDz4JvfwEQ" target="_blank" rel="noopener">낚맛 유튜브</a>
+        <a class="glass" href="https://nakmat.com" target="_blank" rel="noopener">nakmat.com</a>
+      </div>
+      <span class="capsule glass"><span class="dot"></span>이승엽 · (주)커넥트제로 대표</span>
+    </div>
+  </section>
+
+</div></div>
+
+<div id="ctrl" class="glass" role="group" aria-label="슬라이드 넘기기">
+  <button type="button" id="bPrev" aria-label="이전 슬라이드">‹</button>
+  <span class="pg" id="pg">1 / 1</span>
+  <button type="button" id="bNext" aria-label="다음 슬라이드">›</button>
+  <button type="button" id="bFull" aria-label="전체 화면">⤢</button>
+</div>
+
+<div id="sheetWrap" hidden><div id="sheet" class="glass" role="dialog" aria-modal="true" aria-labelledby="shT" tabindex="-1"></div></div>
+
+<script>
+(function(){
+  var A=function(id){return "https://claude.ai/artifact/"+id;};
+  var YT="https://www.youtube.com/@%EC%9D%B4%EC%8A%88%ED%82%AC%EB%9F%AC-i5j";
+  var NYT="https://www.youtube.com/channel/UC1VbA8MfixpPBPDz4JvfwEQ", SH=function(id){return "https://youtube.com/shorts/"+id;};
+  var IOS="https://apps.apple.com/kr/app/id1665121067", AOS="https://play.google.com/store/apps/details?id=com.connectzero.fishingtaste.android&hl=ko";
+  var GH="https://deanlee1113.github.io/";
+  var CATS=[
+    {id:"mkt",en:"MARKETING",kr:"마케팅·콘텐츠"},{id:"sales",en:"SALES",kr:"영업·사업개발"},{id:"doc",en:"DOCS",kr:"문서·지원사업"},
+    {id:"plan",en:"PLANNING",kr:"기획"},{id:"design",en:"DESIGN",kr:"디자인"},{id:"dev",en:"DEV",kr:"개발"},
+    {id:"auto",en:"AUTOMATION",kr:"자동화"},{id:"edu",en:"EDUCATION",kr:"교육·강의"},{id:"etc",en:"ETC",kr:"개인·기타"}
+  ];
+  // p: ok 보여도 됨 · warn 주의 · in 내부용 / steps: "!"로 시작하면 막힌 순간
+  var P=[
+    {id:"issuekiller",c:"mkt",n:"이슈킬러 쇼츠 105편",d:"\"N개 올려줘\" 한 줄로 조사부터 유튜브 업로드까지",w:"2026.8.29 ~",t:"Claude Code",p:"ok",
+      num:["105편","8/29~9/30 클로드와 만든 쇼츠"],
+      sum:"연예 뉴스 쇼츠 채널을 다른 AI(Codex)로 시작했다가, 8월 29일 인수인계 문서째로 클로드에게 넘겼습니다. 지금은 한 줄 지시로 뉴스 조사, 교차 검증, 대본, 사진, AI 음성, 영상 렌더, 검수, 유튜브 업로드까지 진행됩니다.",
+      said:["강의 현장에서 한 말","1개 만들어서 올려줘"],
+      steps:["첫날 6편을 올렸고, 클로드가 채널 영상 160편을 직접 세어 최고 조회수 기록을 스스로 바로잡았습니다.","!다른 채널 화면만으로 만든 영상이 삭제 요청을 받았습니다. 원인을 분석해 소재 규칙을 스킬에 추가했습니다.","!업로드 10MB 제한, 업로드 창 초기화, 자막 줄넘김을 겪을 때마다 규칙으로 남겼습니다.","10월 7일 강의 현장에서 한 줄로 시켰고, 12분 뒤 영상이 공개됐습니다."],
+      used:["직접 만든 스킬","Claude in Chrome","서브에이전트","메모리"],
+      links:[["이슈킬러 유튜브 채널",YT],["강의 현장에서 12분 만에 올린 쇼츠","https://youtube.com/shorts/YAmkJh7bTiY"]]},
+    {id:"doctor",c:"mkt",n:"낚맛 '박사' 시리즈 EP.01~07",d:"회사 기록과 논문으로 만든 캐릭터 쇼츠",w:"2026.10.13 ~ 10.21",t:"Claude Code",p:"ok",
+      num:["28편 × 9.8만","논문과 회사 기록(10월 기준)"],
+      sum:"회사에 쌓인 조과 기록과 배스 연구 논문을 비교한 리포트를 만들고, 그 결과를 낙서 박사 캐릭터가 설명하는 쇼츠 7편으로 풀어 낚맛 유튜브 채널에 재생목록으로 올렸습니다.",
+      said:["처음 한 말","우리 고기 데이터 있니?"],
+      steps:["기록 97,811건을 요약하고, 같은 사람의 기록끼리 비교하는 방식으로 분석했습니다.","조사 담당 AI를 29분 동안 따로 돌려 문헌 52건에서 논문 28편을 추렸고, 13개 항목을 비교한 리포트가 나왔습니다.","!디자인 시안 19장이 모두 퇴짜를 맞았습니다.","\"너무 잘 그렸어, 병맛 B급 낙서로\" 한마디로 방향을 틀어 낙서 박사와 표정 24종이 나왔습니다.","!AI 음성이 \"28편\"을 \"18편\"으로 읽었습니다. 받아쓰기로 다시 확인하는 단계를 넣었습니다."],
+      used:["서브에이전트","데이터 시각화 스킬","디자인 규칙 스킬","Claude in Chrome","Notion 검색"],
+      links:[["박사 시리즈 재생목록 (EP.01~07)","https://www.youtube.com/playlist?list=PLUbXRVm1jQKI"],["EP.01 루어 컬러·사이즈에 따라 길이가 달라질까?",SH("MjkYArOprIE")],["낚맛 유튜브 채널",NYT],["근거 리포트: 낚맛 배스 습성 리포트",A("FpmiiiT8zrS53QFVw5ezY7")]]},
+    {id:"strike-reels",c:"mkt",n:"낚맛 데이터 리포트 10편",d:"루어 랭킹, 지역별 기록, 가을 컬러, 수온, 내 배스 상위 몇 %, 보름달",w:"2026.10 ~ 10.21",t:"Claude Code",p:"ok",
+      num:["10편","유튜브 재생목록 '낚맛 데이터 리포트'"],
+      sum:"회사 데이터와 공공 데이터에서 낚시꾼이 궁금해할 숫자를 뽑아 STRIKE 디자인의 쇼츠로 만들고, 낚맛 유튜브 채널에 재생목록으로 묶었습니다. 수온 편은 측정소 77곳의 3년치 자료로, 강물이 기온보다 18일, 댐 호수는 37일 늦게 식는다는 결과를 보여 줍니다.",
+      steps:["처음 만든 내레이션판은 박사 시리즈와 섞인다는 지적을 받아, 음악만 쓰는 STRIKE판으로 분리했습니다.","!\"소리 끄고 보니 뭔지 모르겠다\"는 지적에 방법 카드와 뜻 설명 문장을 넣고, \"11.26\"은 \"11월 26일\"로 바꿨습니다.","같은 15초 대본으로 제작 방식 세 가지를 비교해 고급스러운 쪽을 골랐습니다."],
+      used:["서브에이전트(공공데이터 조사)","STRIKE 릴스 스킬","보안 검토"],
+      links:[["낚맛 데이터 리포트 재생목록 (10편)","https://www.youtube.com/playlist?list=PLL7OEwg0FE1E"],["수온 편: 기온과 수온이 떨어지는 차이",SH("di3H_5_HeHI")],["내 가을 배스, 40cm면 상위 13%?",SH("apYbv-7XJFY")],["보름달 뜨면 배스 안 문다?",SH("gO3wdo9TZgA")],["낚맛 유튜브 채널",NYT]]},
+    {id:"hook-skill",c:"mkt",n:"쇼츠 첫 3초 기획 스킬",d:"데이터 연구가와 마케터 AI를 나눠 만든 훅 규칙",w:"2026.10.13",t:"Claude Code",p:"ok",
+      num:["16가지","정리한 훅 유형"],
+      sum:"쇼츠의 첫 1~3초 훅을 고르고 과장의 한계선을 정하는 스킬입니다. 데이터 연구가 AI와 마케터 AI를 따로 돌리고, 클로드가 기획자를 맡았습니다.",
+      steps:["데이터 연구가 AI가 이미 나간 영상의 수치 오류를 찾아내 바로잡았습니다.","!사실과 반대로 과장하자는 요청은 클로드가 거절하고 대안 훅을 냈습니다.","첫 3초 체크리스트 14개와 편별 사실 등급(안전·주의·금지)으로 정리했습니다."],
+      used:["역할별 서브에이전트","직접 만든 스킬","메모리"],links:[["이 스킬로 기획한 쇼츠: 박사 시리즈","https://www.youtube.com/playlist?list=PLUbXRVm1jQKI"],["낚맛 유튜브 채널",NYT]]},
+    {id:"makingof",c:"mkt",n:"AI 제작기 카드뉴스·릴스",d:"작업 대화 기록으로 만든 회사 홍보물",w:"2026.10.14",t:"Claude Code",p:"ok",
+      num:["10장 + 2편","카드뉴스와 릴스"],
+      sum:"클로드와 작업한 대화 기록을 내보내 기획 담당 AI가 장면과 인용 15쌍을 뽑았고, 화면 캡처와 민감 정보 가림을 거쳐 카드뉴스 10장과 릴스 2편을 만들었습니다. 목소리는 Higgsfield로 만들었습니다.",
+      used:["대화 기록 내보내기","Claude in Chrome","Higgsfield"],links:[]},
+    {id:"higgsfield-mv",c:"mkt",n:"Higgsfield로 만든 낚맛 영상",d:"클로드에 연결한 Higgsfield로 만든 영상 결과물",w:"맥북",t:"Higgsfield 연결",p:"ok",
+      sum:"클로드에 연결한 Higgsfield(이미지·영상 생성)로 만든 낚맛 영상 결과물입니다. 맥북의 nakmat_mv 폴더에 모아 두었습니다. 발표할 때는 아래 버튼으로 경로를 복사해 Finder에서 바로 여세요.",
+      used:["Higgsfield 연결"],links:[["맥북 영상 결과물 폴더","/Users/nakmat/Documents/힉스필드/nakmat_mv"]]},
+    {id:"update-shorts",c:"mkt",n:"낚맛 업데이트·앱 소개 쇼츠",d:"89.6초에서 42초까지 줄여 간 네 번의 버전",w:"2026.9.28 ~ 9.29",t:"Claude Code",p:"ok",
+      num:["89.6 → 42초","v1에서 v3까지"],
+      sum:"낚맛 앱 업데이트 소개 쇼츠를 네 번 고쳐 만들었습니다. 마지막 버전에서는 AI 음성이 씹히는 문장을 받아쓰기로 찾아내 자동으로 다시 만들게 했습니다.",
+      steps:["!v2를 만들며 원본을 덮어썼습니다. \"덮어씌우면 어떻게하니 ㅠㅠ\" 뒤로 v1을 복원하고, 그 뒤로는 늘 새 이름으로 저장합니다.","v3는 \"낚시하는 사람이라면 3초만 보세요\" 훅으로 42초까지 줄였습니다.","!\"작년 이맘때\"가 \"장림함때\"로 들렸습니다. 문장마다 최대 4번 다시 합성해 받아쓰기 점수가 가장 높은 것을 고르게 했습니다."],
+      used:["서브에이전트","Claude in Chrome","받아쓰기 검사"],links:[["낚맛 앱 (App Store)",IOS],["낚맛 앱 (Google Play)",AOS]]},
+    {id:"game-blog",c:"mkt",n:"게임 공략 블로그 7편",d:"HTML·워드·대표 이미지 세트, 티스토리 발행",w:"2026.6.18 ~ 8.30",t:"Cowork",p:"ok",
+      num:["7편","편마다 HTML · 워드 · 이미지"],
+      sum:"막 출시된 모바일 게임의 공략글을 편마다 티스토리용 HTML, 네이버용 워드 문서, 대표 이미지 세트로 만들고 발행까지 했습니다. 직원분들이 지금 쓰는 Cowork로 만든 사례입니다.",
+      said:["처음 한 말","블로그를 쓰고 싶어 타겟은 게임"],
+      steps:["육성법 편은 \"육성법 유튜브 3개 학습해서 HTML로 써줘\"로 시작했습니다.","!\"솔인챈트에는 화살 안 들고 다녀, 리니지M 내용 같다\"고 지적했고, 클로드가 글 전체를 다시 검토했습니다.","\"네이버는 HTML이 안 된다\"는 말에 워드 문서 버전을 추가했습니다.","편이 쌓일수록 문체, 이미지 크기, 발행 순서가 규칙으로 굳었습니다.","7편은 블로그에 직접 발행했고, 표는 이미지 11장으로 바꿔 워드 문서에 넣었습니다."],
+      used:["Cowork","Claude in Chrome","워드 문서 스킬","메모리"],
+      links:[["7편 · 제우스 초보 공략","https://yeov.tistory.com/19"],["블로그 전체","https://yeov.tistory.com"]]},
+    {id:"landing",c:"mkt",n:"낚맛 2.0 랜딩 페이지",d:"앱 소개 랜딩과 스토어 연결",w:"2026.9.18",t:"claude.ai 페이지",p:"ok",
+      sum:"낚맛 2.0 앱을 소개하는 랜딩 페이지입니다. 공개용 문구와 공개 요금제, 스토어 링크를 담았습니다.",
+      links:[["낚맛 2.0 랜딩 페이지",A("KGJFtKv7ZsvoCDPTPM2FRo")],["nakmat.com","https://nakmat.com"],["낚맛 유튜브 채널",NYT],["낚맛 앱 (App Store)",IOS],["낚맛 앱 (Google Play)",AOS]]},
+    {id:"app-images",c:"mkt",n:"낚맛 앱 소개 이미지 후보",d:"앱 소개용 이미지 시안",w:"2026.8.22",t:"claude.ai 페이지",p:"ok",
+      sum:"앱 스토어와 홍보에 쓸 낚맛 앱 소개 이미지 후보를 한 페이지에 모아 비교했습니다.",links:[["앱 소개 이미지 후보",A("CB61igjB58TxwNW8MjWS85")]]},
+    {id:"detail-pages",c:"mkt",n:"제품 상세페이지 4편",d:"제로링크 2편, 만어 번들세트, 데이터 루어 상세페이지",w:"2026.4 ~ 6",t:"Cowork",p:"ok",
+      num:["4편","낚시용품 상세페이지"],
+      sum:"낚시용품 상세페이지를 Cowork로 만들었습니다. 루어 상세페이지에는 회사 조과 데이터에서 컬러별로 잘 먹히는 조건을 뽑아 넣었습니다.",used:["Cowork","회사 조과 데이터"],links:[]},
+    {id:"promo",c:"mkt",n:"피싱픽 온라인 홍보 · 부산 피싱 패스 홍보물",d:"서비스 홍보 자료",w:"2026.5 · 8",t:"Cowork",p:"ok",
+      sum:"낚시점 사장님에게 보여 주는 피싱픽 입점 영업 페이지를 온라인으로 알리는 작업과, 부산 피싱 패스 오픈 뒤 홍보물을 Cowork로 했습니다.",links:[["피싱픽 사장님용 입점 페이지","https://partner.fishingpick.kr"],["피싱픽 홈","https://fishingpick.kr"],["부산 피싱 패스","https://b-fishingpass.com"]]},
+
+    {id:"outreach",c:"sales",n:"피싱픽 영업 대상 낚시점 목록·대시보드",d:"영업할 가게를 모으고 진행 상황을 보는 대시보드",w:"2026.4",t:"Cowork",p:"warn",warn:"가게 목록이 들어 있어 화면을 보여 줄 때 가려 주세요.",
+      sum:"피싱픽 영업 대상이 될 낚시점을 모으고, 연락과 진행 상황을 한눈에 보는 대시보드를 Cowork로 만들었습니다.",links:[]},
+    {id:"brochure",c:"sales",n:"피싱픽 브로셔·사장님 제안서",d:"낚시점 사장님에게 보낼 소개 자료",w:"2026.4",t:"Cowork",p:"ok",
+      sum:"낚시점 사장님에게 피싱픽을 소개하는 브로셔와 제안서를 Cowork로 만들었습니다.",links:[["피싱픽 홈","https://fishingpick.kr"],["피싱픽 사장님용 입점 페이지","https://partner.fishingpick.kr"]]},
+    {id:"telco",c:"sales",n:"통신사 제휴 신청 페이지·제휴 흐름도",d:"제휴 신청 페이지와 시스템 흐름도",w:"2026.4 · 6",t:"Cowork",p:"warn",warn:"제휴사 내용이 들어 있습니다.",
+      sum:"통신사 제휴용 신청 페이지와 제휴 시스템 흐름도를 만들었습니다.",links:[]},
+    {id:"windy",c:"sales",n:"날씨 데이터 제휴 제안서",d:"해외 날씨 데이터 회사에 보낸 제휴 제안",w:"2026.6",t:"Cowork",p:"warn",warn:"제휴 조건이 들어 있을 수 있습니다.",
+      sum:"해외 날씨 데이터 회사에 보낼 데이터 제휴 제안서를 만들었습니다.",links:[]},
+    {id:"horse-brief",c:"sales",n:"공공기관 대상 신사업 브리핑",d:"사업 아이템 후보 10개와 시장 근거",w:"2026.8.31",t:"claude.ai 페이지",p:"in",
+      sum:"공공기관 미팅을 위한 신사업 브리핑입니다. 시장 근거와 아이템 후보 10개를 정리했습니다. 미팅 전략이 들어 있어 내부용입니다.",links:[]},
+    {id:"kanbaits",c:"sales",n:"낚시 대회 토너먼트 시스템 구축 기획안",d:"외부 고객사의 회원·체크인·결과·시즌 포인트 시스템",w:"2026.10.19",t:"Claude Docs",p:"in",
+      sum:"외부 고객사와 통화한 내용을 바탕으로 만든 시스템 구축 기획 초안입니다. 고객사명과 금액이 들어 있어 내부용입니다.",links:[]},
+    {id:"tour",c:"sales",n:"배스 낚시 투어 사이트 · 고객 접수 기획",d:"외부 업체 사이트와 접수 흐름 기획",w:"맥북",t:"Claude Code",p:"warn",warn:"외부 업체 작업입니다. 소개해도 되는지 확인이 필요합니다.",
+      sum:"외부 업체의 배스 낚시 투어 사이트와 고객 접수 흐름을 기획했습니다. 맥북 Code 탭 세션 제목으로 확인한 항목입니다.",links:[]},
+    {id:"dream",c:"sales",n:"드림토너먼트 선수 포털 개발 계획",d:"대회 선수용 포털 개발 계획",w:"맥북",t:"Claude Code",p:"warn",warn:"대진 추첨 앱 자체는 Codex로 만들었습니다.",
+      sum:"낚시 대회 선수용 포털의 개발 계획을 맥북 Code 탭에서 세웠습니다.",links:[]},
+
+    {id:"pitch-script",c:"doc",n:"지원사업 발표 대본·발표자료",d:"10분·5분 발표 대본과 발표자료 14장",w:"2026.4 ~ 5",t:"Cowork",p:"warn",warn:"회사 숫자가 들어 있습니다. 대본 구조만 보여 주세요.",
+      num:["10분 · 5분","길이별 발표 대본"],sum:"정부 지원사업 발표를 위해 10분용과 5분용 대본을 만들고, 발표자료 14장을 Cowork로 만들었습니다.",links:[]},
+    {id:"bizplan",c:"doc",n:"사업계획서 2건 · IR 덱 · IR 비서",d:"정부 지원사업 계획서와 투자 설명 자료",w:"2026.6",t:"Cowork",p:"in",sum:"지원사업 사업계획서 2건과 투자 설명 자료를 만들었습니다. 회사 재무와 전략이 들어 있어 내부용입니다.",links:[]},
+    {id:"capstone",c:"doc",n:"한글 신청서: 공유기업-대학 캡스톤",d:"한글(hwpx) 양식은 그대로, 빈칸만 채운 신청서",w:"2026.9.3 ~ 9.4",t:"Cowork",p:"ok",warn:"신청서 파일은 열지 말고 만들어 간 과정만 보여 주세요. 신청기관과 담당자 정보가 들어 있습니다.",
+      num:["6장","과제 2개, 한글 서식 그대로"],
+      sum:"부산시 공유기업인 커넥트제로가 대학과 함께하는 「2026 공유기업-대학 협력 혁신과제 캡스톤」 신청서를 한글 파일(hwpx)로 만들었습니다. 원본 서식의 글꼴과 표 모양은 그대로 두고 빈칸만 채웠습니다.",
+      said:["처음 한 말","신청서식을 먼저 확인하고 한글파일로 만들 수 있는지 확인해줘"],
+      steps:["클로드가 먼저 직접 만들어 보고, \".hwp는 직접 못 쓰지만 .hwpx는 표와 셀 병합까지 된다\"고 답하며 테스트 파일을 줬습니다.","\"서식을 그대로 가지고와야 하는데 hwpx로 저장을 했어 서식을 그대로 들고와서 만들어줘\"라는 말에 원본 글꼴과 표를 그대로 두고 빈칸만 채웠습니다. 과제별로 서식을 복제해 6장이 됐습니다.","!예시 문구의 빨강·파랑·회색·기울임 서식이 그대로 따라왔습니다. \"안에 들어가는 내용을 검정색 폰트에 기울어짐은 없애줘\" 한마디로 고쳤습니다.","다음 날 과제를 \"팀 로고 개발\"과 \"티셔츠 디자인·제작\"으로 바꿔 다시 작성했습니다.","클로드는 한글 화면을 볼 수 없어서 매번 열어 확인해 달라고 했고, 연락처·날짜·날인은 빈칸으로 남겼습니다."],
+      used:["Cowork","한글(hwpx) 파일 작성"],links:[]},
+    {id:"hancom",c:"doc",n:"\"이거 맞아?\" 한컴 사용법",d:"확인 없이 답한 AI에게 되물어 바로잡기",w:"2026.7.1",t:"Cowork",p:"ok",
+      sum:"한컴 한글에서 서식 5와 6만 따로 저장하는 방법을 물었는데, 클로드가 확인 없이 답했습니다. 한 번 되묻자 한컴 공식 도움말을 직접 찾아 확인하고 답을 고쳤습니다.",
+      said:["되물은 말","이거 맞아? 그냥 니 추론의견 아냐??"],
+      steps:["\"그 페이지만 별도로 저장하는\" 한컴 사용법을 찾아 달라고 했습니다.","!클로드가 확인하지 않고 추측으로 답했습니다.","\"이거 맞아?\" 한마디에 한컴 공식 도움말을 직접 열어 확인하고 정정했습니다."],
+      used:["Cowork","웹 검색"],links:[]},
+    {id:"redesignate",c:"doc",n:"부산 공유기업 재지정 발표자료",d:"재지정 신청 발표자료 12장",w:"2026.4.22",t:"Cowork",p:"warn",warn:"회사 숫자가 들어 있을 수 있습니다.",
+      num:["12장","재지정 신청 발표자료"],sum:"부산시 공유기업(공유경제 기업) 재지정 신청을 위한 발표자료 12장을 Cowork로 만들었습니다.",links:[]},
+    {id:"ocean",c:"doc",n:"한글 신청서: 해양수산 창업콘테스트",d:"한글(hwpx) 참가신청서 안에 내용을 바로 채우기",w:"2026.7.15",t:"Cowork",p:"warn",warn:"매출, 대표 정보, 주소가 들어 있습니다. 파일은 보여 주지 말고 과정만 이야기해 주세요.",
+      sum:"해양수산 창업콘테스트 참가신청서(사업화 부문)를 한글 파일 안에 바로 채웠습니다. 원본 서식은 그대로 두고, 파란 안내문은 검정 12pt 본문으로 바꿨습니다.",
+      said:["처음 한 말","한글 파일안에 넣어줄 수 있어?"],
+      steps:["!그 전에 클로드가 피싱픽 서비스를 잘못 이해하고 전략을 짰습니다. 바로잡은 뒤 다시 썼습니다.","한글 파일 안쪽 구조에 직접 내용을 채웠습니다.","줄바꿈과 칸 높이가 어긋날 수 있다며 한글에서 열어 확인해 달라고 했습니다."],
+      used:["Cowork","한글(hwpx) 파일 작성"],links:[]},
+    {id:"newbiz",c:"doc",n:"신규 사업 계획서·피치덱",d:"대표 개인 신사업의 계획서와 피치덱",w:"2026.7",t:"클라우드",p:"in",sum:"대표 개인 신사업의 계획서와 피치덱입니다. 내부용입니다.",links:[]},
+    {id:"safe",c:"doc",n:"창업 지원사업용 신사업 아이디어 요약",d:"미출원 아이디어의 사업화 요약",w:"2026.9.2",t:"claude.ai 페이지",p:"in",sum:"창업 지원사업 제출용 신사업 아이디어 요약입니다. 출원 전 아이디어라 내부용입니다.",links:[]},
+    {id:"radar-fund",c:"doc",n:"전국 사업화자금 레이더",d:"지원사업·공모전 68건의 마감과 적합도 판정표",w:"2026.9.8",t:"claude.ai 페이지",p:"in",
+      num:["68건","판정한 지원사업·공모전"],sum:"지원사업과 공모전 68건의 마감과 회사 적합도를 판정하고, 판정 결과를 저장하는 표입니다. 회사 재무 메모가 있어 내부용입니다.",links:[]},
+    {id:"checklist",c:"doc",n:"혁신성장촉진자금 신청 체크리스트",d:"정책자금 신청 준비 목록",w:"2026.10.6",t:"claude.ai 페이지",p:"warn",warn:"회사 정보가 들어 있는지 확인하고 보여 주세요.",
+      sum:"정책자금 신청에 필요한 서류와 준비 순서를 체크리스트로 정리했습니다.",links:[["신청 체크리스트",A("FiAJM65vUhYTjs7amtarVw")]]},
+    {id:"company",c:"doc",n:"커넥트제로 회사소개 · 회사소개서 검토",d:"두 가지 디자인의 회사소개 페이지",w:"2026.9.7 ~ 10.14",t:"claude.ai 페이지",p:"ok",
+      sum:"기존 회사소개서를 검토한 뒤, 회사소개 페이지를 두 가지 디자인으로 만들었습니다.",links:[["커넥트제로 회사소개",A("6NTvTD8oVvAcMjuJ4MEwpx")],["회사소개 (글래스 디자인)",A("ByMBeEDNSaUNE8LvD7YSd5")]]},
+    {id:"guides",c:"doc",n:"낚맛 기능 가이드 4종",d:"지도 탭, 피싱모드, 지도 검색·출조 플래너, 2.0 업데이트",w:"2026.9",t:"claude.ai 페이지",p:"ok",
+      num:["4종","사용자용 기능 가이드"],sum:"낚맛 앱 사용자가 보는 기능 가이드 4종을 만들었습니다.",
+      links:[["지도 탭 사용 가이드",A("6EjAswuN7A4LXTKLHpmgww")],["피싱모드 사용 가이드",A("15gUUQaFML8nGrT1TP7oDR")],["지도 검색 & 출조 플래너",A("7DytNTQAXVsCt8xdkt8EYM")],["낚맛 2.0 업데이트 가이드",A("RgVY9wJKtiPMpPXdVjPfC7")]]},
+    {id:"rules",c:"doc",n:"낚시 대회 규정집",d:"월간 대회 운영 규정",w:"2026.6",t:"Cowork",p:"ok",sum:"낚맛 월간 대회의 운영 규정집을 Cowork로 만들었습니다.",links:[]},
+    {id:"projects-doc",c:"doc",n:"흩어진 프로젝트 18개 정리 문서",d:"두 컴퓨터의 프로젝트를 열어 보고 정리",w:"2026.8.28",t:"Cowork",p:"ok",
+      num:["18개","직접 열어 본 프로젝트 폴더"],sum:"맥북과 맥미니에 흩어진 프로젝트 폴더 18개를 Cowork가 직접 열어 보고, 운영 중·제품화 후보·실험으로 나눠 다음 순서를 제안했습니다.",links:[]},
+
+    {id:"app-plan",c:"plan",n:"낚맛 앱 기능 기획 묶음",d:"피싱모드, 기록 탭, 출조 플래너 요금제, 물때 달력, 앱 구조 지도",w:"2026.7.28 ~ 9.22",t:"claude.ai 페이지",p:"warn",warn:"출시 전 내부 기획입니다. 공개된 기능만 보여 주세요.",
+      sum:"낚맛 앱의 새 기능을 화면 흐름과 요금제까지 페이지로 기획했습니다.",
+      links:[["피싱모드 기획",A("VzXXE2pDKeB1vqXJcKDF8Z")],["기록 탭 재설계 기획안",A("CVmcMcjRMG5p2esRgjDi73")],["출조 플래너 3단계 요금제 시안",A("9Po5DLqc19p9JyFuwLFJsc")],["물때 달력 플로우 시안",A("XtnB1oHyp2wYW7CME1r3yB")],["낚맛 앱 구조 지도",A("2JykZDLMSG5HACekyTsBXT")]]},
+    {id:"data-mkt",c:"plan",n:"낚맛 데이터 마케팅 기획",d:"회사 조과 데이터를 마케팅에 쓰는 기획",w:"2026.9",t:"Claude Code",p:"warn",warn:"내부 기획입니다.",sum:"회사 조과 데이터를 마케팅 콘텐츠로 쓰는 방법을 기획했습니다. 이후 박사 시리즈와 STRIKE 릴스로 이어졌습니다.",links:[]},
+    {id:"bfp",c:"plan",n:"부산 피싱 패스",d:"외국인 관광객용 다국어 낚시 서비스",w:"2026.7 ~ 8",t:"Cowork",p:"ok",
+      num:["7일","신청서 작성 시작부터 서류 합격까지"],
+      sum:"부산시 공유기업인 커넥트제로가 낚시용품점 만어와 함께 「2026 공유경제 협력모델 개발 지원사업」에 지원해 만든 서비스입니다. 외국인 관광객이 부산 낚시점을 찾아가 웰컴 패스로 응대받는 다국어 웹서비스로, 신청서부터 발표, 개발 문서, 오픈 후 홍보물까지 Cowork로 이어 갔습니다.",
+      steps:["7월 1일부터 사흘 동안 신청서 서식, 그림 8종, 협력사 안내 문서, 합본 PDF를 만들었습니다.","7월 8일 서류에 합격했고, 대면평가 발표자료와 8분 발표 대본을 만들었습니다.","개발 문서를 만들고 8월에 서비스를 열었습니다.","오픈 뒤 홍보물을 만들었습니다."],
+      used:["Cowork"],links:[["부산 피싱 패스","https://b-fishingpass.com"],["웰컴 패스 이미지 디자인",A("YCN3hR8VmFWr4WSBPRR3n7")]]},
+    {id:"contest",c:"plan",n:"낚맛 월간 대회 기획",d:"대회 운영 방식과 참가 흐름",w:"2026.4",t:"Cowork",p:"ok",sum:"낚맛 앱 사용자 대상 월간 낚시 대회의 운영 방식과 참가 흐름을 기획했습니다.",links:[]},
+    {id:"amatda",c:"plan",n:"AI가 먼저 반대한 앱 '아 맞다'",d:"10분 만에 다시 정의한 앱 아이디어",w:"2026.9.29",t:"Claude Code",p:"ok",
+      num:["10분","메시지 두 번"],
+      sum:"\"나중에 써야지\" 싶은 물건을 기억해 두는 앱 아이디어입니다. 클로드가 먼저 반대 의견을 내면서 아이디어가 더 좁고 선명해졌습니다.",
+      said:["처음 아이디어","\"어딨더라\" 앱"],
+      steps:["!클로드가 먼저 반론을 냈습니다. 아이폰 사진 앱이 경쟁자이고, 등록이 귀찮으면 아무도 안 쓴다는 것입니다.","원래 의도를 다시 설명했습니다. 서랍을 정리하다 \"아, 이거 있었지\" 하고 발견하는 순간이었습니다.","범위를 좁혀 \"아 맞다\"로 다시 정의했습니다."],
+      used:["대화만"],links:[]},
+    {id:"horse-app",c:"plan",n:"퇴역마 이력관리 앱 기획서",d:"데이터 구조, 수익 모델, 로드맵",w:"2026.8.31",t:"claude.ai 페이지",p:"in",sum:"신사업 제품 기획 초안입니다. 수익 구조와 파트너 전략이 있어 내부용입니다.",links:[]},
+    {id:"ddalkkak",c:"plan",n:"딸깍쇼츠 화면 시안",d:"주제 한 줄로 쇼츠를 만들어 주는 서비스",w:"2026.10.5",t:"claude.ai 페이지",p:"warn",warn:"요금제 가안과 원가 예시가 들어 있습니다.",
+      sum:"주제 한 줄을 넣으면 쇼츠를 만들어 주는 서비스를 랜딩, 대본, 제작, 요금제, 관리자 화면까지 시안으로 만들었습니다.",links:[["딸깍쇼츠 시안",A("DuHfJKpM8MaZaeQFceYLVh")]]},
+    {id:"measure",c:"plan",n:"수동 계측 기능 조사",d:"다른 앱의 계측 기능 실제 화면 조사",w:"2026.7.29",t:"claude.ai 페이지",p:"warn",warn:"다른 앱 화면이 들어 있습니다.",sum:"물고기 길이를 직접 재는 기능을 만들기 전에 다른 앱들의 실제 화면을 조사했습니다.",links:[["수동 계측 기능 조사",A("8JayZDQACFoveajJeB7JsY")]]},
+    {id:"ebook",c:"plan",n:"낚시캠 전자책 목차 · AI 부업 티어리스트",d:"전자책 기획과 부업 아이템 정리",w:"2026.9",t:"Claude Code",p:"ok",sum:"낚시캠 운영 경험으로 쓸 전자책의 목차를 잡고, AI로 할 수 있는 부업 아이템을 등급별로 정리했습니다.",links:[]},
+
+    {id:"ds-skill",c:"design",n:"디자인 기준을 스킬로",d:"브랜드 색, 버튼·문구 규칙, 팔레트 12개",w:"2026.8.18 · 9.30",t:"Cowork",p:"ok",
+      num:["스킬 2개","디자인 규칙 · 색 조합 12"],
+      sum:"브랜드 색, 글자 크기, 버튼 규칙, 문구 말투를 스킬 하나에 담았습니다. 어떤 화면을 만들어도 같은 기준으로 나오고 AI 티가 덜 납니다.",
+      said:["만들게 된 말","이렇게 하네스를 구축해도 프로젝트가 길어지면 또 무시하던데"],
+      steps:["색마다 역할을 정했습니다. 남색은 브랜드, 파랑은 버튼, 민트는 실시간 표시입니다.","주요 버튼은 화면당 하나, 버튼 이름은 \"동사+대상\", 로딩·빈 화면·오류·성공 네 가지 상태, 말투는 해요체로 정했습니다.","!규칙 문서를 만들어 둬도 작업이 길어지면 AI가 잊었습니다. 그래서 스킬로 만들고, 화면을 3개 만들 때마다 다시 읽고 스스로 점검하게 했습니다.","디자이너가 노션에 정리한 팔레트 12개를 색 조합 스킬로 만들고, 원문에 없던 글자 대비 계산까지 넣었습니다.","데이터 리포트, AI 채팅 화면, 강의 자료에 같은 기준이 적용됐습니다."],
+      used:["Cowork","claude.ai 스킬"],links:[]},
+    {id:"app-screens",c:"design",n:"낚맛 앱 화면 시안 묶음",d:"낚맛샵 홈, 기록 탭, 버튼, 대시보드, 문구, 날씨·물때",w:"2026.7.23 ~ 9.10",t:"claude.ai 페이지",p:"warn",warn:"출시 전 화면입니다.",
+      sum:"앱 화면을 고치기 전에 시안을 페이지로 만들어 비교했습니다. 버튼 폭 하나, 문구 한 줄까지 시안으로 보고 정했습니다.",
+      links:[["낚맛샵 홈 재구성 시안",A("6MpGSJcjkcq8Y7fXgyEzRQ")],["날씨·물때 화면 벤치마킹",A("Sxe8Ya55t3QaCZM54jN5h5")],["지켜보기 가독성 개선안",A("RewyEAQkUJXsgNZLQQrixv")],["민물/바다 버튼 폭 비교",A("1yJMjQF9ToQ6ptoaXYkv7g")]]},
+    {id:"ds-migrate",c:"design",n:"낚맛 디자인 시스템 이관",d:"앱 전체를 새 디자인 시스템으로 옮긴 기록",w:"2026.8 · 10",t:"VS Code",p:"warn",warn:"앱 내부 구조가 보입니다.",
+      sum:"8월 11일 앱 전체를 디자인 시스템으로 옮기고 현황판으로 관리했습니다. 10월에는 새 STRIKE 디자인으로 옮기기 시작했습니다.",links:[["디자인 시스템 적용 현황",A("4Y3hjoyn9BqYrADaj86jav")]]},
+    {id:"web-drafts",c:"design",n:"nakmat.com 웹사이트 시안 3종",d:"STRIKE, 앱톤 등 공식 웹사이트 시안",w:"2026.10.1",t:"claude.ai 페이지",p:"ok",
+      num:["3종","웹사이트 시안"],sum:"낚맛 공식 웹사이트를 서로 다른 세 방향으로 시안을 만들어 비교했습니다.",
+      links:[["nakmat.com STRIKE",A("GS2aw2H1RDFrdr4tU8tYum")],["nakmat.com 앱톤",A("SiU7T6HVFr8FuAM4wApm4k")],["NAKMAT STRIKE",A("8GiMjj58ZUbhGAAVifYa5L")],["지금의 nakmat.com","https://nakmat.com"]]},
+    {id:"radar-proto",c:"design",n:"레이더 조과분석 프로토타입",d:"앱 지도 하단 버튼과 레이더 동작 목업",w:"2026.7.27",t:"claude.ai 페이지",p:"warn",warn:"개발 논의가 함께 들어 있습니다.",
+      sum:"앱에 넣기 전에 레이더 조과분석이 어떻게 움직이는지 직접 눌러 보는 목업을 만들었습니다.",links:[["레이더 조과분석 프로토타입",A("TWP96ZyEFCsoB5RTpH1nnM")]]},
+    {id:"welcome",c:"design",n:"웰컴 패스 이미지 디자인",d:"부산 피싱 패스용 이미지",w:"2026.8.3",t:"claude.ai 페이지",p:"ok",sum:"부산 피싱 패스에서 쓰는 웰컴 패스 이미지를 디자인했습니다.",links:[["웰컴 패스 이미지 디자인",A("YCN3hR8VmFWr4WSBPRR3n7")]]},
+    {id:"doctor-char",c:"design",n:"'박사' 캐릭터 표정 24종",d:"시안 19장 퇴짜 뒤에 나온 낙서 캐릭터",w:"2026.10",t:"Claude in Chrome",p:"ok",
+      num:["19 → 24","퇴짜 맞은 시안, 완성한 표정"],
+      sum:"시안 19장이 모두 퇴짜를 맞은 뒤 한마디로 방향을 틀어 나온 캐릭터입니다. 그림은 ChatGPT가 그렸고, 클로드가 브라우저로 ChatGPT를 조작했습니다.",
+      said:["방향을 바꾼 말","너무 잘 그렸어, 병맛 B급 낙서로"],
+      steps:["!깔끔한 디자인 시안 19장이 모두 퇴짜를 맞았습니다.","잘 그린 v1에서 v2를 거쳐, 그림판 낙서 느낌의 v3로 확정했습니다.","표정 24종을 만들어 7편 내내 같은 캐릭터로 썼습니다."],
+      used:["Claude in Chrome","ChatGPT 이미지"],links:[["박사 시리즈 재생목록","https://www.youtube.com/playlist?list=PLUbXRVm1jQKI"]]},
+    {id:"app-ds",c:"design",n:"앱 디자인 시스템 2종",d:"낚시 앱과 피트니스 앱의 디자인 시스템",w:"2026.6",t:"Cowork · Pencil",p:"ok",
+      sum:"디자인 앱 Pencil 안의 클로드로 낚시 앱 디자인 시스템을, Cowork로 피트니스 앱 디자인 시스템을 만들었습니다.",links:[]},
+    {id:"bamti",c:"design",n:"AI밤티꺼져",d:"AI 티 안 나는 디자인 시스템을 만들어 주는 도구",w:"2026.7 ~ 8",t:"Cowork · 클라우드",p:"ok",
+      sum:"질문에 답하면 AI 티가 안 나는 브랜드 디자인 시스템(문서, 색·글꼴 값, AI용 지시문)을 만들어 주는 도구입니다. 사이드 프로젝트로 만들었습니다.",links:[]},
+
+    {id:"f119",c:"dev",n:"피싱119 통합 허브",d:"낚시 도우미 서비스를 한곳에 모은 허브",w:"2026.5 ~",t:"Cowork",p:"ok",
+      num:["운영 중","출조운세 · 낚시캠 연결"],
+      sum:"낚시 도우미 서비스를 한곳에 모은 허브입니다. 서비스 목록에 한 줄을 추가하면 새 카드가 자동으로 생기는 구조로 만들었고, 지금도 운영 중입니다.",
+      used:["Cowork"],links:[["피싱119","https://fishing-119.deanlee1113.workers.dev/"]]},
+    {id:"lucky",c:"dev",n:"출조운세 사이트",d:"오늘의 출조 운세와 수익 연결",w:"2026.5 ~ 10",t:"Cowork",p:"ok",
+      num:["운영 중","10/21에도 고쳐서 재배포"],
+      sum:"생년월일로 보는 오늘의 출조 운세 사이트입니다. 쿠팡 파트너스로 수익을 연결했고, 10월 21일에도 버그를 고쳐 다시 배포했습니다.",
+      used:["Cowork"],links:[["출조운세","https://lucky-fishing.deanlee1113.workers.dev/"]]},
+    {id:"cam",c:"dev",n:"전국 낚시 CCTV 모음",d:"실시간 CCTV, 날씨, 수위, 물때를 한 화면에",w:"2026.4 ~ 5",t:"Cowork → Claude Code",p:"ok",
+      num:["운영 중","Cowork에서 시작"],
+      sum:"전국 실시간 CCTV와 날씨, 수위, 물때를 한 화면에 모았습니다. 4월에 Cowork로 기획하고 만들기 시작했다가, 기능이 커지자 5월에 Claude Code로 옮겼습니다.",
+      steps:["4월 Cowork로 기획하고 첫 버전을 만들었습니다.","5월 기능이 커지자 Claude Code로 옮겼습니다.","6월 다른 사람이 이어받을 수 있게 인수인계 문서를 만들었습니다."],
+      used:["Cowork","Claude Code"],links:[["전국 낚시 CCTV","https://fishing-cam.deanlee1113.workers.dev/"]]},
+    {id:"app-renewal",c:"dev",n:"낚맛 앱 리뉴얼",d:"두 달 반 동안 한 대화로 이어 간 앱 리뉴얼",w:"2026.7 ~ 10",t:"VS Code",p:"warn",warn:"품질 점검 결과와 내부 구조는 보여 주지 마세요.",
+      num:["262건","출시 전 품질 점검에서 찾아 고친 것"],
+      sum:"회사 앱 리뉴얼을 VS Code의 Claude Code로 두 달 반 동안 한 대화로 이어 갔습니다. 출시 전 품질 점검에서 262건을 찾아 고쳤고, 9월에 개발자에게 인계했습니다.",
+      used:["VS Code","코딩 전담 서브에이전트","디자인 규칙 스킬"],links:[["낚맛 앱 (App Store)",IOS],["낚맛 앱 (Google Play)",AOS]]},
+    {id:"sllm",c:"dev",n:"맥미니에 올린 회사 전용 AI",d:"낚시 지식과 회사 기록을 아는 AI",w:"2026.10.13 ~ 10.15",t:"Claude Code",p:"ok",
+      num:["4개 × 22문항","직접 시험해 고른 모델"],
+      sum:"낚시 지식과 회사 기록을 아는 AI를 사무실 맥미니에 올리고, 휴대폰에서 대화합니다.",
+      steps:["후보 모델 4개를 22문항씩 두 번 시험해서 하나를 골랐습니다.","조사 담당 AI 여러 개로 최신 기법을 조사했고, \"지금은 필요 없다\"는 결론까지 받았습니다.","!빌드하다 메모리가 넘쳐 맥미니가 멈췄습니다. 이전 상태로 되돌리고 메모리를 지켜보는 장치를 넣었습니다.","지식 카드는 서로 다른 출처 두 곳 이상이 맞을 때만 쓰도록 했습니다."],
+      used:["서브에이전트","심층 조사 스킬","디자인 규칙 스킬"],links:[]},
+    {id:"relic",c:"dev",n:"모바일 게임 '렐릭 헌터'",d:"기획 문서 14종에서 시작해 아이폰 설치까지",w:"2026.9.3 ~ 9.30",t:"Claude Code",p:"ok",
+      num:["57건","독립 검수 지적, 모두 반영"],
+      sum:"장비를 모으는 방치형 RPG를 기획 문서부터 만들어 아이폰에 설치했습니다. 기획과 검수, 코딩을 모델마다 나눠 맡겼습니다.",
+      said:["처음에 한 말","기간 니 마음대로 잡지 마"],
+      steps:["AI가 잡은 15주 일정을 지우고 단계마다 통과 기준을 두는 방식으로 바꿨습니다. 기획 문서 14종부터 만들었습니다.","다음 날 첫 버전을 아이폰에 설치해 직접 플레이하고 고칠 점을 말로 전했습니다.","\"실제로 돈 받고 출시할 게임\"이라며 다른 AI에게 독립 검수를 맡겼고, 57건을 모두 반영했습니다.","!접기 버튼이 \"움찔거린다\"고 강하게 지적했습니다. 원인을 고치고 화면 동작 테스트를 반드시 거치게 했습니다.","기획·검수는 Fable, 복잡한 코딩은 Opus, 간단한 코딩은 Sonnet으로 나눴습니다."],
+      used:["서브에이전트","독립 검수","모델 역할 분담","메모리"],links:[]},
+    {id:"insurance",c:"dev",n:"강의 영상으로 만든 보험 공부 사이트",d:"노트, 훑어보기, 암기 카드를 한 화면에",w:"2026.9.30 ~ 10.20",t:"Claude Code",p:"ok",
+      num:["316장","손해 152 + 생명 164 암기 카드"],
+      sum:"보험설계사 시험 강의 영상(2시간 37분, 3시간 15분)의 자막으로 휴대폰에서 보는 공부 사이트를 만들었습니다. 손해·생명·변액 쪽집게 페이지도 따로 만들었습니다.",
+      said:["시작","유튜브 자막을 가져오는 방법부터 물어봤습니다"],
+      steps:["강의를 8구간으로 나눠 약 3천 줄 노트로 정리하고, 자동 자막의 오타도 바로잡았습니다.","공개 사이트로 만든 뒤 휴대폰 화면에서 깨지는 곳 3군데를 고쳤습니다.","강사가 강조한 205개 항목을 중요도별로 나누고 암기 카드 152장을 만들었습니다. 자막과 대조하는 검증에서 110곳을 고쳤습니다.","!강의 화면을 통째로 캡처해 달라는 요청은 저작권 때문에 클로드가 거절하고, 직접 만든 암기 카드를 제안했습니다.","생명보험 과목을 추가했습니다."],
+      used:["워크플로(단계별 검증)","앱 내장 브라우저","웹 검색"],
+      links:[["손해보험 공부 사이트",GH+"nonlife-insurance-notes/"],["생명보험 공부 사이트",GH+"nonlife-insurance-notes/life/"],["손해보험 쪽집게",A("Sr5WPcmyWSCVotwKPUZdnC")],["생명보험 쪽집게",A("C3EmdcPPaHtKMZcNpsguhP")],["변액보험 쪽집게",A("R44oBXUSWZSv76qwAfhTNQ")]]},
+    {id:"setup-center",c:"dev",n:"수강생 설치 센터 · 실습 페이지 · 강사 현황판",d:"명령어 한 줄 설치와 실습 현황판",w:"2026.9.30 ~ 10.20",t:"Claude Code",p:"ok",
+      num:["한 줄","실습 환경 설치 명령"],
+      sum:"강의 수강생이 명령어 한 줄로 실습 환경을 설치하는 페이지, 미션 7개짜리 실습 페이지, 실습 중 10분 넘게 멈춘 사람을 빨간색으로 보여 주는 강사용 현황판을 만들었습니다.",
+      used:["Claude Code","앱 내장 브라우저"],links:[["설치 센터",GH+"issuekiller-setup/"],["실습 페이지",GH+"issuekiller-setup/practice/"]]},
+    {id:"insaeng",c:"dev",n:"사진 속 물고기가 헤엄치는 '인생고기'",d:"기획서를 받은 날 오후에 만든 프로토타입",w:"2026.7.6",t:"Claude Code",p:"ok",
+      num:["2시간 40분","기획서에서 움직이는 시안까지"],
+      sum:"잡은 물고기 사진에서 배경을 지우고 디지털 수족관에서 헤엄치게 하는 웹 프로토타입입니다.",
+      said:["처음 한 말","이걸 보고 만들어줘"],
+      steps:["다른 AI 에이전트가 쓴 기획서 파일을 건넸고, 등록·수족관·공유 카드 화면이 나왔습니다.","!\"저장공간 가득 참\" 오류가 났습니다. 저장 방식을 바꿔 해결했습니다.","\"흐물거린다\"는 지적에 몸통은 고정하고 꼬리만 움직이게 바꿨습니다.","\"뒤로 헤엄치고 누끼가 너덜너덜하다\"는 지적에 머리 방향을 판별하고 가장자리를 다듬었습니다."],
+      used:["미리보기 창","화면 캡처 확인"],links:[]},
+    {id:"dashboard-data",c:"dev",n:"조황 데이터 대시보드",d:"회사 조과 데이터를 보는 대시보드",w:"2026.6",t:"Cowork",p:"warn",warn:"회사 데이터가 그대로 보입니다.",sum:"회사 조과 데이터를 지역과 시기별로 보는 대시보드를 Cowork로 만들었습니다.",links:[]},
+    {id:"my-dashboard",c:"dev",n:"개인 프로젝트 대시보드",d:"운영 중인 프로젝트 현황과 방문자 통계",w:"2026.4",t:"Cowork",p:"warn",warn:"비밀번호로 들어가는 개인 대시보드입니다. 첫 화면만 보여 주세요.",
+      sum:"운영 중인 프로젝트의 현황과 방문자 통계를 한곳에서 보는 개인 대시보드를 4월에 Cowork로 만들었습니다.",links:[["개인 대시보드",GH+"dashboard/"]]},
+    {id:"maeul",c:"dev",n:"마을이음AI 운영센터 MVP",d:"로봇·센서·키오스크 통합 관제 화면 시연본",w:"2026.10.2",t:"claude.ai 페이지",p:"warn",warn:"외부 프로젝트입니다. 데이터는 모두 가짜입니다.",
+      sum:"로봇, 센서, 키오스크를 한 화면에서 관제하는 운영센터 웹 화면의 시연본입니다.",links:[["마을이음AI 운영센터",A("9Egjt5dBFZSfcFHPZHxD7r")],["운영센터 MVP",A("E8HXDCo4bWjGYZMNfvfiku")]]},
+
+    {id:"pipeline",c:"auto",n:"쇼츠 \"N개 올려줘\" 파이프라인",d:"조사부터 유튜브 스튜디오 업로드까지",w:"2026.8.29 ~",t:"Claude Code",p:"ok",
+      num:["12분","강의 현장에서 1편 공개까지"],
+      sum:"한 줄 지시로 뉴스 조사부터 유튜브 스튜디오 업로드까지 진행됩니다. 업로드는 클로드가 크롬을 직접 조작합니다.",
+      used:["직접 만든 스킬","Claude in Chrome","서브에이전트"],links:[["이슈킬러 유튜브 채널",YT]]},
+    {id:"sched2",c:"auto",n:"하루 2편 예약 공개",d:"매일 9시와 19시에 쇼츠 예약 공개",w:"2026.10.20 ~",t:"Claude Code",p:"ok",
+      num:["27분","요청부터 첫 예약까지"],sum:"매일 새벽과 오후에 제작을 시작해 9시와 19시에 쇼츠가 공개되도록 예약합니다. 같은 시간대에 두 번 올라가지 않게 기록도 남깁니다.",links:[["이슈킬러 유튜브 채널",YT]]},
+    {id:"words",c:"auto",n:"매일 아침 알아서 오는 초안",d:"카톡방용 쉬운 AI 용어 3개",w:"2026.10.8 ~",t:"예약 작업",p:"ok",
+      num:["24개","8일 동안 나간 AI 용어"],
+      sum:"매일 아침 8시 30분, 수강생 카톡방에 올릴 \"쉬운 AI 용어 3개\" 초안이 옵니다. \"오케이\" 하면 용어 모음 페이지에 게시됩니다.",
+      steps:["40~60대 수강생이 보기 편하게 글자를 키운 용어 모음 페이지를 만들었습니다.","매일 8시 30분에 도는 예약 작업을 걸었습니다.","!첫 실행이 맥미니의 \"허용할까요?\" 창에서 멈췄습니다. 맥북에서는 그 창이 안 보여 이틀을 놓쳤습니다.","실행 방식을 바꿔 해결했습니다."],
+      used:["예약 작업","웹페이지 배포"],links:[["쉬운 AI 용어 모음",GH+"issuekiller-setup/words/"]]},
+    {id:"kit",c:"auto",n:"\"알아서 진행해\" 영상 키트",d:"다섯 글자로 설치부터 첫 렌더까지",w:"2026.10.13",t:"Claude Code",p:"ok",
+      num:["75초","42.8초 영상 렌더 시간"],
+      sum:"클라우드에서 만든 영상 제작 키트를 맥미니로 옮길 때, 한마디로 내려받기, 점검, 빠진 프로그램 설치, 첫 렌더까지 진행했습니다. 클라우드에서 4~5분 걸리던 렌더가 75초로 줄었습니다.",
+      said:["한 말","알아서 진행해"],
+      steps:["저장소를 내려받고 빠진 프로그램 4개를 찾아 설치했습니다.","!첫 렌더가 프로그램 하나가 없어 실패했고, 추가 설치 뒤 성공했습니다.","!다른 프로젝트 폴더에 섞였다는 지적에 전용 폴더로 분리하고, 같은 실수를 막도록 기억해 두었습니다."],
+      used:["Claude Code","직접 만든 스킬"],links:[]},
+
+    {id:"lecture107",c:"edu",n:"10/7 쇼츠 강의 자료 9판",d:"27분 만에 나온 31장 초안, 당일 5번 수정",w:"2026.9.29 ~ 10.7",t:"Claude Code",p:"ok",
+      num:["9판","31장에서 35장까지"],
+      sum:"관광벤처연구회 정기스터디 쇼츠 AI 강의 자료입니다. 조사 담당 AI 7개를 동시에 돌려 요청 27분 만에 31장 초안을 만들었고, 강의 당일에는 85분 동안 5번 고쳤습니다.",
+      used:["서브에이전트(조사 7개)","Claude in Chrome(참가 신청 폼)"],links:[["쇼츠 강의 준비",A("BjBCJVhYZB3TdYmdaNf5qP")]]},
+    {id:"second-half",c:"edu",n:"인생 후반전 쇼츠 교실",d:"40~60대 대상 쇼츠 강의안",w:"2026.9.17 ~ 9.21",t:"claude.ai 페이지",p:"ok",sum:"40~60대 수강생을 위한 쇼츠 강의안과 소개 페이지입니다.",links:[["인생 후반전 쇼츠 교실",A("VVZ2BEDJHeJaPCZrQtdkJN")],["강의안",A("T7zf9WjDuLvJEdVhyUJxc5")]]},
+    {id:"nine",c:"edu",n:"사진 아홉 장의 학교 · 무료 공개강의 대본",d:"얼굴 없이 쇼츠 채널 운영하는 법",w:"2026.9.22",t:"claude.ai 페이지",p:"warn",warn:"채널 경고 이력과 유료 과정 안내 메모는 빼고 보여 주세요.",
+      num:["5편 · 60분","무료 공개강의 대본"],sum:"촬영이나 얼굴 노출 없이 사진 아홉 장으로 쇼츠 채널을 운영하는 법을 가르치는 교안과 약 60분짜리 강의 대본입니다.",links:[["사진 아홉 장의 학교",A("Xi8SsV78qD6yeQTvnq953w")],["무료 공개강의 대본",A("MBWdszMA6MHgeFUmxyPACJ")]]},
+    {id:"survey",c:"edu",n:"후속 강의 설문",d:"강의 뒤 수강생 설문 페이지",w:"2026.10.14",t:"Claude Code",p:"ok",sum:"10/7 강의 뒤 다음 강의 주제를 묻는 설문 페이지를 만들었습니다.",links:[["후속 강의 설문",GH+"issuekiller-setup/survey/"]]},
+    {id:"agent-lecture",c:"edu",n:"AI 에이전트 강의 초안 30장",d:"AI 에이전트 활용 강의 초안",w:"2026.7",t:"클라우드",p:"ok",num:["30장","강의 초안"],sum:"AI 에이전트를 업무에 쓰는 법을 다룬 강의 초안 30장을 클라우드 세션에서 만들었습니다.",links:[]},
+    {id:"this-plan",c:"edu",n:"임직원 강의 기획서",d:"저는 이렇게 클로드와 일합니다",w:"2026.10.20 ~ 10.21",t:"Claude Code",p:"ok",sum:"이번 임직원 강의의 기획서입니다. 이 포트폴리오에 있는 사례 중 대표 이야기를 골라 90분 구성으로 짰습니다.",links:[["강의 기획서",A("3q5bdNQHyWuKx1MC6C7Je9")]]},
+
+    {id:"maps",c:"etc",n:"클로드 지도 2개",d:"맥미니와 맥북의 클로드 폴더·MCP·스킬 정리",w:"2026.10.20",t:"Claude Code",p:"ok",
+      sum:"\"이 컴퓨터와 맥북의 클로드 관련 폴더를 정리해줘\" 한 문장으로 시작해, 두 컴퓨터의 클로드 폴더, 연결된 서비스, 스킬을 페이지로 정리했습니다. 맥북 쪽은 맥북의 클로드 세션과 대화해서 만들었습니다.",
+      links:[["맥미니 클로드 지도",A("Q6fsG2nibxoo1VctnrFVJr")],["맥북 클로드 지도",A("4khV2W3ZHvaQKroegJuSyZ")]]},
+    {id:"macbook-clean",c:"etc",n:"맥북 저장공간 정리",d:"용량을 차지하는 폴더를 찾아 정리",w:"2026.9",t:"Claude Code",p:"ok",sum:"맥북 저장공간을 차지하는 폴더를 찾아 정리했습니다.",links:[]},
+    {id:"terrain",c:"etc",n:"물속 지형 조사",d:"낚시 포인트용 수중 지형 자료 조사",w:"2026.10",t:"Cowork",p:"ok",sum:"낚시 포인트를 고를 때 쓸 수중 지형 자료를 조사했습니다.",links:[]},
+    {id:"local-ai",c:"etc",n:"로컬 AI 실험",d:"ComfyUI 이미지·영상, 로컬 모델과 원격 접속",w:"2026.6",t:"Cowork",p:"ok",sum:"내 컴퓨터에서 이미지와 영상을 만드는 ComfyUI를 설치하고, 로컬 모델을 원격으로 쓰는 설정을 Cowork와 함께 했습니다.",links:[]},
+    {id:"starsailor",c:"etc",n:"스타세일러 초보 팁",d:"게임 초보 팁 정리",w:"2026.7.10",t:"Cowork",p:"ok",sum:"게임 초보 팁을 정리한 글입니다.",links:[]}
+  ];
+
+
+  P=P.concat([
+    {id:"live-stock",c:"x",n:"① 재고 파악",d:"창고 사진과 매입 엑셀로 실제 재고 세기",w:"10.30 ~ 11.1",t:"Claude Code",p:"ok",warn:"엑셀의 금액 열은 가리고 보여 주세요.",
+      num:["112 → 53","검색으로 실제 제품임이 확인된 릴만 남김"],
+      sum:"창고에 쌓인 낚싯대와 릴을 팔기로 하고, 사진과 매입 엑셀에서 실제 재고를 셌습니다. 릴은 112개 전부의 판정 근거와 출처를 따로 적고, 애매한 것은 노란색으로 표시했습니다.",
+      said:["지시한 말","찾아보고 추론해서 남기지말고 팩트로 실제 있는 릴 제품만 헷갈리면 체크해두고"],
+      steps:["매입 엑셀에서 체크 수량이 있는 행만 뽑아 품목 50개를 정리했습니다.","!엑셀의 '재고' 열을 기준으로 잡았다가 지적받고, 체크 수량을 실재고로 다시 정리했습니다.","웹 검색 37회로 릴 112개를 하나씩 확인해 53개만 남겼습니다."],
+      used:["엑셀 스킬","웹 검색"],links:[]},
+    {id:"live-preorder",c:"x",n:"② 사전예약 사이트",d:"인계 문서 한 장으로 이어받아 공개, 마감까지 36건",w:"10.30 ~ 11.1",t:"Claude Code",p:"ok",warn:"가격 카드와 관리자 화면은 가려 주세요.",
+      num:["36건","사전예약 마감 시점 신청"],
+      sum:"다른 세션이 만들어 둔 사전예약 페이지를 인계 문서대로 이어받아 공개하고, 신청 저장, 신청 시험, 품절·마감 처리까지 했습니다.",
+      said:["처음 한 말","HANDOFF.md 읽고 순서대로 진행해줘"],
+      steps:["!공개 저장소를 만드는 명령이 자동 권한 검사에 막혔습니다. 막힌 사실을 보고하고 \"공개로 진행\" 답을 받은 뒤 만들었습니다.","!데이터 저장 서비스가 연결돼 있지 않았습니다. \"어떻게 하면돼? 알려줘\"에 클릭 순서를 안내했습니다.","비밀번호가 필요한 설정은 제가 직접 하고, 클로드는 결과만 확인했습니다.","올리기 전에 코드에 비밀번호와 키가 없는지 검색했습니다."],
+      used:["Supabase 연결","디자인 기준 스킬","웹페이지 배포"],links:[["사전예약 페이지 (마감)","https://deanlee1113.github.io/ludic-lidar"]]},
+    {id:"live-broadcast",c:"x",n:"③ 라이브 방송 화면",d:"30분마다 추첨하는 카운트다운과 경품 뽑기",w:"11.1",t:"Claude Code",p:"ok",
+      num:["11개","카운트다운 목소리 파일"],
+      sum:"방송에 띄워 두는 화면을 만들었습니다. 30분 추첨 카운트다운, 효과음, 음악, 경품 뽑기 화면, 썸네일까지 모두 웹페이지 하나로 만들었습니다.",
+      said:["처음 한 말","창고개방느낌의 html로 만들어줘 계속 움직이는 느낌으로 화면에 띄워두고 방송할거야"],
+      steps:["!사전예약 문구를 그대로 가져와 지적받고 새로 썼습니다.","!\"한글로 말해줘 영어로 나와\" 이후 모든 글을 한국어로 쓴다는 규칙이 생겼습니다.","!\"소리가 안나\". 브라우저가 클릭 전에 소리를 막고 있었습니다. 화면에 음악 버튼을 넣어 해결했습니다.","내장 음성의 사용 조건(비상업용)을 클로드가 먼저 찾아 알렸습니다."],
+      used:["디자인 기준 스킬","화면 캡처 확인"],links:[]},
+    {id:"live-shop",c:"x",n:"④ 판매 목록과 구매 접수",d:"품목 70개, 구매 접수, 재고 자동 차감",w:"11.1 ~ 11.2",t:"Claude Code",p:"ok",warn:"금액이 보입니다. 주문 관리 화면은 예시 데이터로만 보여 주세요.",
+      num:["70개","'자세히 보기'가 붙은 판매 품목"],
+      sum:"손님이 보는 판매 목록을 올리고, 구매 접수와 재고 자동 차감, 주문 관리 화면을 붙였습니다. 입금 계좌는 공개 코드에 넣지 않고 접수한 사람에게만 보이게 했습니다.",
+      steps:["여러 방향에서 찍은 사진 5장에서 겹치는 상자를 빼고 수량을 셌습니다.","\"최대한 팩트여야해 너무많은 추론은 안돼\". 조사 담당 AI 10개의 결과를 출처 페이지에서 다시 확인했고, 못 찾은 11개는 비워 뒀습니다.","!휴대폰 인증을 넣자는 요청에, 문자 인증이 유료라는 것을 확인해 알리고 번호 재확인 화면을 먼저 넣었습니다."],
+      used:["서브에이전트 10개","Supabase 연결","웹 검색"],links:[["판매 목록","https://deanlee1113.github.io/ludic-lidar/stock/"]]},
+    {id:"live-settle",c:"x",n:"⑤ 주문 정리와 정산",d:"채팅으로 들어온 주문 정리, 통장 거래 두 번 대조",w:"11.1 ~ 11.4",t:"Claude Code",p:"ok",warn:"구매자 정보와 금액이 있어 화면은 보여 주지 않습니다. 말로만 소개하세요.",
+      num:["46건","PDF와 이미지에서 모두 일치한 거래"],
+      sum:"방송 중 채팅창에 붙여 넣은 주문을 정리하고, 엑셀 명단과 입금 내역을 대조했습니다. 정산 때는 통장 거래내역을 PDF와 캡처 이미지로 두 번 받아 한 줄씩 맞췄습니다.",
+      said:["여기서 나온 말","내가 입력한걸 건드리지 말고 확인해줘 그리고 모르는게 있으면 나한테 물어봐줘"],
+      steps:["!클로드가 빈칸의 품목과 금액을 판매 목록 기준으로 임의로 채웠습니다. 인정하고, 제 기록을 기준으로 다시 정리했습니다.","제가 입력한 엑셀 972칸을 원본과 비교해 바뀐 칸이 0개인지 확인했습니다.","!정산 계산에서 한 항목을 두 번 뺀 오류를 클로드가 스스로 찾아 정정했습니다."],
+      used:["엑셀 스킬","이미지 읽기"],links:[]},
+    {id:"jjimeong-plan",c:"x",n:"낚시 힐링 게임 '찌멍' 기획서",d:"아이디어 한 문단에서 12개 섹션 기획서로",w:"11.1",t:"Claude Code",p:"ok",
+      num:["6달러 vs 2,260달러","기술 구성에 따른 월 서버 비용 추정"],
+      sum:"\"낚싯대 던지고 그냥 힐링하는\" 웹 게임 아이디어를 조사하고 기획서로 만들었습니다. 서버 비용을 계산해 보니 구성에 따라 수백 배 차이가 나서, 기획 단계에서 기술 구성을 바꿨습니다.",
+      said:["처음 한 말","낚시대 던지고 그냥 힐링하는거야 … 물멍하고 찌를 보고 고기도 종종 낚이고 이런 컨셉 낚시 힐링 게임 어떨까 싶은데"],
+      steps:["비슷한 서비스를 조사해 형식을 참고했습니다.","비용을 계산해 보고 한 방의 자리를 30개에서 20개로 줄였습니다.","\"저게 3d 처럼 움직이던데 어떻게 구현할꺼야?\" 질문에 실시간 서버 구성을 바꾸고 비용 표를 고쳤습니다."],
+      used:["문서 스킬","웹 검색"],links:[["찌멍 기획서",A("NpFRQqHRN1Ri7ATMx3hxjz")]]},
+    {id:"jjimeong-proto",c:"x",n:"'찌멍' 시제품 공개",d:"\"시제품 만들기\" 한마디로 3D 웹 게임을 만들어 공개",w:"11.1 ~ 11.11",t:"Claude Code",p:"ok",
+      num:["한마디","\"시제품 만들기\""],
+      sum:"기획서를 쓴 그 대화에서 \"시제품 만들기\" 한마디로 시작해, 3D 낚시터, 실시간 접속, 가게·게시판·순위가 있는 웹 게임을 만들어 공개 주소에 올렸습니다.",
+      said:["처음 한 말","시제품 만들기"],
+      steps:["!\"케릭터가 귀여워야 하는데...캐릭터가 없네\". 뒤로 미뤄 둔 캐릭터를 당겨서 만들었습니다.","!\"소리가 너무 듣기 힘들어 ㅜㅜ\". 클로드는 소리를 들을 수 없어서, 제가 듣고 말해 주며 고쳤습니다.","!\"맵에다가 게시판이랑 이런걸 만들어야지 메뉴가 아니라\". 메뉴 버튼을 없애고 물가에 건물을 세웠습니다.","로고 전광판을 세웠다가 너무 티가 나서 같은 날 빼고 작은 팻말만 남겼습니다."],
+      used:["앱 내장 브라우저","웹 배포"],links:[["찌멍 (공개 주소)","https://jjimeong.pages.dev"]]},
+    {id:"fishing-idle",c:"x",n:"낚시대키우기 게임",d:"컨셉 기획서, 눌러 보는 프로토타입, 피드백 판정표",w:"10.24 ~ 11.10",t:"Claude Code",p:"ok",
+      sum:"두 번째 게임 아이디어를 컨셉 기획서로 만들고, 눌러 볼 수 있는 프로토타입으로 테스터 반응을 받은 뒤, 피드백을 하나씩 판정했습니다. 여기서 \"작업량을 미루는 이유로 쓰지 않는다\"는 규칙이 생겼습니다.",
+      steps:["컨셉 기획서를 만들었습니다.","프로토타입을 만들어 테스터에게 보여 줬습니다.","!클로드가 좋은 피드백을 \"오래 걸린다\"는 이유로 뒤로 미뤘습니다. 만드는 건 AI라서, 재미를 기준으로 다시 판정하게 했습니다."],
+      used:["아티팩트","역할별 에이전트"],links:[["컨셉 기획",A("39SbSiVjGspLjUJ5g9K7hG")],["프로토타입",A("17uq7mqwGuPAR9P5ZVanAg")],["피드백 판정",A("CmqvMwkfwtukukRxfYBsWS")]]},
+    {id:"investor-report",c:"x",n:"투자사 월간·분기 보고서",d:"지난달 내용을 불러와 바뀐 곳만 고치는 보고서 도구",w:"10.28",t:"Claude Code",p:"ok",warn:"실제 화면에는 매출과 투자사 정보가 있습니다. 화면은 띄우지 말고 흐름만 말로 소개하세요.",
+      num:["12건 중 4건","캘린더 일정에서 보고서에 넣은 것"],
+      sum:"매달 쓰는 투자사 보고서를 위해, 지난달 내용을 불러와 바뀐 곳만 고치는 도구를 만들었습니다. 캘린더 일정을 불러와 그달에 한 일을 채우고, PDF로 뽑아 그날 메일로 보냈습니다.",
+      said:["처음 한 말","변경이 없는 부분들은 이전 달의 내용을 그대로 불러오고 변경이 있을때만 수정"],
+      steps:["캘린더에서 9월 일정 12건을 가져와, 보고서에 넣을 4건의 초안을 먼저 만들었습니다.","이용자 수는 그래프를 눈대중으로 읽지 않고 엑셀 원본에서 숫자를 그대로 읽었습니다.","!PDF에서 표가 두 쪽으로 갈라진 것을 클로드가 찾아 고쳤습니다.","메일은 초안을 먼저 보여 주고, \"발송해줘\"라고 한 뒤에 보냈습니다."],
+      used:["구글 캘린더","Gmail","Claude in Chrome"],links:[]},
+    {id:"video-skills",c:"x",n:"영상 컨셉 스킬 5종",d:"컨셉마다 스킬로 만들어 같은 품질로 반복",w:"10.13 ~ 11.4",t:"Claude Code",p:"ok",
+      num:["5종","STRIKE · 닥터 보드 · 슬램 매치데이 · 딥 다이브 · 데이터 스토리"],
+      sum:"영상 컨셉이 정해질 때마다 색, 글꼴, 움직임, 음악, 검수 규칙을 스킬 하나로 묶었습니다. 다음 영상부터는 \"데이터 스토리로 만들어줘\" 한마디면 같은 품질로 나옵니다.",
+      steps:["STRIKE: 카드형 데이터 릴스","닥터 보드: 화이트보드 낙서와 박사 캐릭터","슬램 매치데이: 스포츠 포스터 같은 화려한 스타일","딥 다이브: 어두운 물속을 한 번에 훑는 카메라","데이터 스토리: 숫자가 굴러가며 차트가 변하는 고급스러운 스타일"],
+      used:["직접 만든 스킬"],links:[["낚맛 유튜브 채널",NYT],["데이터 리포트 재생목록","https://www.youtube.com/playlist?list=PLL7OEwg0FE1E"]]},
+    {id:"promo-fail",c:"x",n:"아직 실패 중: 앱 홍보 영상",d:"20시간 동안 음성 방식을 4번 바꾸고도 미완성",w:"11.10 ~ 11.11",t:"Claude Code",p:"ok",
+      num:["4번","20시간 동안 바꾼 음성 방식"],
+      sum:"AI가 다 되는 건 아닙니다. 앱 홍보 영상은 내레이션 한국어가 어색해서 아직 완성하지 못했습니다. 클로드는 소리를 들을 수 없어서, 사람이 듣고 판단해야 하는 일입니다.",
+      said:["지적한 말","아니 왜 한국어가 자연스럽지않냐 그리고 이게최선이야??"],
+      steps:["!맥 내장 음성이 기계적이라 AI 성우로 바꿨습니다.","!그래도 어색하다는 지적에 콘셉트부터 다시 물어 처음부터 다시 만들었습니다.","같은 문장을 다른 음성 엔진 두 개로 읽힌 5초 샘플을 만들어 비교하게 했습니다.","\"못 듣는 음성을 그대로 내지 않는다\"는 규칙이 추가됐습니다."],
+      used:["영상·음성 생성 연결","받아쓰기 검증"],links:[]},
+    {id:"keeper",c:"x",n:"24시간 직원 만들기",d:"재부팅돼도 되살아나는 세션과 관제판",w:"10.28 ~ 11.10",t:"Claude Code",p:"ok",
+      sum:"맥미니를 자동화 전용 컴퓨터로 두고, 재부팅돼도 터미널의 클로드 세션이 자동으로 되살아나게 했습니다. 맥미니와 맥북의 세션을 한 화면에서 보는 관제판을 만들어 휴대폰에서도 봅니다.",
+      steps:["노트북을 닫으면 예약 작업이 멈추는 문제를 겪었습니다.","맥미니에 세션 자동 복구 장치를 만들었습니다.","두 컴퓨터의 세션을 모아 보는 관제판을 만들었습니다."],
+      used:["원격 조종","예약 작업"],links:[]},
+    {id:"class-apply",c:"x",n:"과외 신청 페이지",d:"신청이 들어오면 구글 시트에 쌓이고 메일로 알림",w:"10.30",t:"Claude Code",p:"ok",
+      sum:"강의 뒤 과외 신청을 받는 페이지를 만들었습니다. 신청이 들어오면 구글 시트 명단에 자동으로 쌓이고 메일로 알림이 옵니다.",
+      used:["웹 배포","구글 시트 연동"],links:[]},
+    {id:"lucky-fix",c:"x",n:"14분 만에 오류 수정과 배포",d:"수정 요청서를 넣고 배포 확인까지",w:"10.21",t:"Cowork",p:"ok",
+      num:["14분","요청서를 넣고 배포 확인까지"],
+      sum:"앱팀이 보낸 수정 요청서를 그대로 넣었더니, 코드를 고치고 올린 뒤 배포와 동작까지 확인했습니다. 실제 휴대폰 앱에서는 확인하지 못했다는 한계도 보고했습니다.",
+      steps:["!한글 폴더 경로 때문에 편집이 막혀 다른 경로로 고쳤습니다.","서버 파일과 로컬 파일의 글자 수가 36자 달랐습니다. 이모지를 세는 방식 차이였고, 두 파일이 같다는 것을 확인한 뒤 올렸습니다.","배포 뒤 문제의 버튼을 직접 눌러 화면이 유지되는지 확인했습니다."],
+      used:["Cowork","앱 내장 브라우저"],links:[["출조운세","https://lucky-fishing.deanlee1113.workers.dev/"]]},
+    {id:"model-rule",c:"x",n:"15분 만에 규칙으로",d:"공개된 가이드를 읽히고 모든 작업에 적용",w:"11.10",t:"Claude Code",p:"ok",
+      num:["15분","질문에서 규칙 적용까지"],
+      sum:"새로 공개된 모델 선택 가이드를 읽게 하고, \"우리 규칙에 넣어두자\" 한마디로 규칙 스킬과 전역 규칙 파일에 반영했습니다. 좋은 자료를 보면 읽고 끝내지 않고 규칙으로 만듭니다.",
+      said:["한 말","이거 우리 클로드 에이전트 할때 규칙에 넣어두자"],
+      steps:["가이드를 읽고 요약했습니다.","규칙 스킬에 넣었습니다.","\"지금 작업중인 모든 작업에 이걸 적용할 수 없어?\"에 모든 세션이 읽는 전역 규칙 파일을 만들었습니다."],
+      used:["웹 검색","규칙 스킬"],links:[]}
+  ]);
+  var T={
+    "live-stock":["매입 엑셀 → 품목 50개 추림","!'재고' 열 기준 → 체크 수량 기준으로 재정리","웹 검색 37회, 릴 112개 → 53개"],
+    "live-preorder":["인계 문서 한 장으로 이어받기","!공개 저장소 생성 막힘 → 보고 후 승인받고 진행","비밀번호 설정은 사람이, 확인은 AI가","공개 전 코드에 비밀번호·키 검색"],
+    "live-broadcast":["!사전예약 문구 재탕 → 새로 작성","!영어로 답함 → '전부 한국어' 규칙","!소리 안 남 → 화면에 음악 버튼","음성 사용 조건을 AI가 먼저 경고"],
+    "live-shop":["사진 5장에서 수량 세기","조사 AI 10개 → 출처 재확인","!문자 인증은 유료 → 번호 재확인 화면으로 대체","계좌는 접수자에게만 노출"],
+    "live-settle":["!AI가 빈칸을 임의로 채움 → 내 기록 기준으로 재정리","엑셀 972칸 대조, 바뀐 칸 0","!이중 차감 오류, AI가 스스로 정정","통장 46건 PDF·이미지 교차 대조"],
+    "jjimeong-plan":["비슷한 서비스 조사","비용 계산 → 자리 30개에서 20개로","\"어떻게 구현할꺼야?\" → 서버 구성 변경"],
+    "jjimeong-proto":["!\"캐릭터가 없네\" → 캐릭터 먼저","!\"소리가 듣기 힘들어\" → 사람이 듣고 수정","!\"메뉴가 아니라 맵에\" → 건물로 변경","로고 전광판 → 같은 날 철거, 팻말만"],
+    "fishing-idle":["컨셉 기획서","프로토타입 → 테스터 반응","!\"오래 걸린다\"며 미룸 → 재미 기준으로 재판정"],
+    "investor-report":["캘린더 12건 → 보고서 4건","숫자는 엑셀 원본에서 그대로","!PDF 표 잘림, AI가 발견","초안 확인 → \"발송해줘\" 후 발송"],
+    "video-skills":["STRIKE · 카드형 데이터","닥터 보드 · 낙서 박사","슬램 매치데이 · 스포츠 포스터","딥 다이브 · 물속 원테이크","데이터 스토리 · 굴러가는 숫자"],
+    "promo-fail":["!내장 음성 기계적 → AI 성우","!여전히 어색 → 콘셉트부터 다시","음성 엔진 2개 5초 샘플 비교","규칙 추가: 못 듣는 음성은 그대로 내지 않기"],
+    "keeper":["노트북 닫으면 예약 작업 멈춤","맥미니에 세션 자동 복구","두 컴퓨터 관제판, 휴대폰으로 확인"],
+    "class-apply":["신청 → 구글 시트 자동 기록","메일 알림"],
+    "lucky-fix":["!한글 경로로 편집 막힘 → 우회","글자 수 36자 차이 = 이모지, 동일 확인 후 배포","배포 뒤 버튼 직접 눌러 확인"],
+    "model-rule":["가이드 읽고 요약","규칙 스킬에 반영","모든 세션이 읽는 전역 규칙으로"],
+    "amatda":["!AI가 먼저 반론: 경쟁자는 사진 앱, 등록이 귀찮음","원래 의도 재설명","범위 좁혀 재정의"],
+    "relic":["15주 일정 삭제 → 단계별 통과 기준","다음 날 아이폰 설치","다른 AI 독립 검수 57건 반영","!버튼 '움찔' → 화면 테스트 의무화","기획·검수 / 복잡 코딩 / 단순 코딩 모델 분담"],
+    "bfp":["7/1~3 신청서·그림 8종·합본 PDF","7/8 서류 합격 → 발표자료·8분 대본","개발 문서 → 8월 오픈","오픈 후 홍보물"],
+    "capstone":["AI가 먼저 테스트: hwp ✕, hwpx ○","원본 글꼴·표 유지, 빈칸만","!예시 문구 색·기울임 따라옴 → 한마디로 수정","연락처·날짜·날인은 빈칸"],
+    "hancom":["한컴 사용법 질문","!확인 없이 추측으로 답함","\"이거 맞아?\" → 공식 도움말 확인 후 정정"],
+    "cam":["4월 Cowork로 기획·첫 버전","5월 Claude Code로 이전","6월 인수인계 문서"],
+    "insaeng":["기획서 파일 → 화면 3개","!저장공간 오류 → 저장 방식 변경","\"흐물거린다\" → 꼬리만 움직임","\"뒤로 헤엄친다\" → 머리 방향 판별"],
+    "ds-skill":["색마다 역할 지정","버튼·문구 규칙","!길어지면 AI가 잊음 → 스킬로, 3화면마다 재확인","팔레트 12개 + 글자 대비 계산"],
+    "issuekiller":["첫날 6편, 채널 160편 직접 집계","!삭제 요청 → 소재 규칙 추가","!업로드 제한·창 초기화 → 규칙으로","강의 현장 12분 만에 공개"],
+    "doctor":["기록 97,811건 요약","조사 AI 29분, 논문 28편","!시안 19장 전부 퇴짜","\"병맛 B급 낙서로\" → 표정 24종","!\"28편\"을 \"18편\"으로 읽음 → 받아쓰기 검사"],
+    "strike-reels":["내레이션판 → 음악만 쓰는 판으로 분리","!\"소리 끄면 모르겠다\" → 설명 카드 추가","제작 방식 3가지 비교"],
+    "game-blog":["\"유튜브 3개 학습해서 HTML로\"","!\"리니지M 내용 같다\" → 전체 재검토","네이버용 워드 버전 추가","편이 쌓이며 규칙으로","7편 직접 발행"],
+    "words":["큰 글자 용어 페이지","매일 8:30 예약","!'허용할까요?' 창에서 멈춤, 이틀 누락","실행 방식 변경"],
+    "kit":["저장소 받기, 빠진 프로그램 4개 설치","!첫 렌더 실패 → 추가 설치","!폴더 섞임 → 전용 폴더, 규칙 저장"]
+  };
+  P.push(
+    {id:"bfp-apply",c:"doc",n:"지원사업 신청서 · 그림 8장",d:"공유경제 협력모델 지원사업 신청",w:"7.2 ~ 7.3",t:"Cowork",p:"ok",num:["8장","사업구조 · 이용자 여정 · 매출 목표 그림"],
+      said:["처음 한 말","부산시 및 사회적경제기업으로 지원받은 이력을 모두 기재 (…) 이거 좀 찾아줘 우리 사업계획서 안에서"],
+      steps:["기존 사업계획서에서 근거 찾아 채우기","!\"노드\" \"phase2\" 같은 말 → 쉬운 말로","!\"업계추정이 아니라 우리 사업계획서에 있어\" → 기존 문서에서 인용","범위: 협력 낚시점 한 곳만"],used:["Cowork","회사 문서 폴더 연결"],links:[]},
+    {id:"bfp-pitch",c:"doc",n:"대면평가 발표자료 · 8분 대본",d:"서류 합격 뒤 12매 발표자료와 구어체 대본",w:"7.8 ~ 7.13",t:"Cowork",p:"ok",num:["12매","발표 8분"],
+      said:["처음 한 말","서류에 합격했어 발표에 사용하실 PPT 자료(12매 이내)를 7월 13일(월) 오후 5까지 (…)"],
+      steps:["평가 항목에 맞춰 12매 구성","!\"특허 1건이랑 디자인특허 1건인데 특허 2건이라고 한거 아냐?\" → 출처 되묻기","!\"인바운드 소비라는 단어를 쓰나?\" → 쉬운 표현","!\"천천히 읽어도 20초인데\" → 시간 다시 맞춤"],used:["Cowork","pptx","웹 검색"],links:[]},
+    {id:"bfp-plan",c:"plan",n:"고객 시나리오 · 화면 목업 · 기획서",d:"협력 매장 미팅 전에 만든 시나리오와 화면",w:"7.23 ~ 7.28",t:"Cowork",p:"ok",num:["1분","로그인 · 앱 설치 없이 패스 발급"],
+      said:["처음 한 말","우리가 최종합격되어서 이제 만어와 협력해서 만들어야해 만어와 미팅하기 전에 어떻게 개발할건지 초안을 만들어 가야 하거든"],
+      steps:["!\"기존 사업계획서는 선정되기 위함이였어\" → 고객 시나리오로 방향 전환","!\"목업들을 실제 화면처럼 만든다음에 스샷으로 넣어줘 너무 허접해\" → v2 목업","미팅 반영: 국기 아이콘 삭제, 예약 대신 웰컴 패스","일정: 다음 주 수요일 테스트, 금요일 오픈"],used:["Cowork","HTML 목업"],links:[]},
+    {id:"bfp-site",c:"dev",n:"홈페이지 초안 · 개발 인계 문서",d:"기획을 개발용 문서로, VS Code로 넘기기",w:"8.3 ~ 8.4",t:"Cowork → VS Code",p:"ok",num:["Since 1971","초안 화면 문구 · 2 Floors"],
+      said:["처음 한 말","내가 vscode에 클로드를 통해 홈페이지 개발을 하려고해 (…) 개발에 필요한 부분을 md 파일로 정리해서 개발할 수 있게 준비해줘"],
+      steps:["대화 · 기획서 → 개발 지시서(md)","매장 자료 넣은 홈페이지 초안","웰컴 패스 발급 화면 포함"],used:["Cowork","VS Code"],links:[["부산 피싱 패스","https://b-fishingpass.com"]]},
+    {id:"bfp-poster",c:"mkt",n:"홍보물: 카톡 글 · 박람회 포스터",d:"오픈 알림 글, A4 포스터, 투자사 보고 문장",w:"8.13 · 8.26 · 9.22",t:"Cowork",p:"ok",
+      said:["처음 한 말","박람회 부스에 소개할 자료를 만들거야 a4 사이즈로 한글로 우리 부산피싱패스 소개할 포스터 자료를 html로 우선 디자인해줘"],
+      steps:["!\"이런 분들께 소개해주세요는 나한테 할말이지\" → 독자 바꿔 삭제","!\"구글에서 부산피싱패스를 검색해야지\" → 안내 수정","!투자사 보고 문장 \"너무 줄였네\" → 다시 작성"],used:["Cowork","낚맛 디자인 시스템 스킬","HTML → PDF"],links:[]},
+    {id:"datalab",c:"doc",n:"한국관광 데이터랩 경진대회 응모",d:"인구감소 지역과 잇는 낚시 연계 관광코스",w:"9.4 ~ 9.8",t:"",p:"ok",num:["92,000건","낚맛 실측 조과 데이터"],
+      steps:["응모 서식 초안 · 참고자료 부록"],links:[]},
+    {id:"openinno",c:"doc",n:"관광 오픈이노베이션 사업계획서",d:"방한 외국인 대상 낚시 여행 서비스 공모",w:"3.19 ~ 3.20",t:"",p:"ok",
+      steps:["HTML · PDF · 발표자료"],links:[]}
+  );
+  P.push({id:"bfp-reel",c:"mkt",n:"부산 피싱 패스 영어 릴스",d:"외국인 관광객용 55초 세로 영상",w:"2026.8.13",t:"Codex · Remotion",p:"ok",
+      num:["55초","영어 음성 · 영어 자막"],steps:["제작 브리프 → 9:16 영상","배경: AI 생성 이미지","금어기·체장 안내 문구 포함"],used:["Codex","Remotion"],links:[]});
+  P.forEach(function(p){ if(p.id==="tour"){p.p="ok";p.warn=null;p.w="2026.6.18";p.n="양프로 한국 배스피싱 투어 예약 사이트";p.d="일본인 · 외국인 2박 3일 낚시 패키지 상담 사이트";p.num=["3개 언어","한국어 · 일본어 · 영어, 7개 섹션"];p.said=["처음 한 말","나는 일본인/외국인 대상 한국 배스낚시 2박3일 패키지 예약 홈페이지를 만들고 싶다. (…)"];p.steps=["요청 1회로 완성","앱 안 미리보기 28회","예약 폼: 서버 없이 상담 내용 복사해 보내기"];p.used=["Claude Code","미리보기"];} var IMG={"jjimeong-proto": "jjimeong", "live-preorder": "live-preorder", "live-shop": "live-shop", "bfp": "bfp", "company": "company", "f119": "f119", "lucky": "lucky", "cam": "cam", "game-blog": "game-blog", "landing": "landing-web", "brochure": "brochure", "promo": "promo", "words": "words", "bfp-reel": "bfp-reel", "live-broadcast": "live-broadcast", "class-apply": "class-apply", "detail-pages": "detail-pages", "rules": "rules-2", "tour": "tour", "bfp-plan": "t-bfp-mockup", "bfp-site": "t-bfp-site", "bfp-poster": "t-bfp-poster", "datalab": "t-datalab-2", "openinno": "t-openinno"}, MORE={"live-broadcast": ["live-broadcast-2", "live-broadcast-3"], "class-apply": ["class-apply-2"], "detail-pages": ["detail-pages-2", "detail-pages-3", "detail-pages-4"], "rules": ["rules"], "bfp-plan": ["t-bfp-mockup-pc", "t-bfp-mockup-mobile", "t-bfp-scenario", "t-bfp-devspec", "t-bfp-siteplan", "t-bfp-bizdev"]}; if(IMG[p.id])p.img="../shots/"+IMG[p.id]+".jpg"; if(MORE[p.id])p.more=MORE[p.id]; if(p.id==="class-apply")p.nt=1; if(T[p.id])p.steps=T[p.id]; p.sum=null; if(p.warn)p.warn=p.warn.split(". ")[0].replace(/\.$/,""); });
+  P.push({id:"shorts-studio",c:"edu",n:"딸깍 쇼츠 스튜디오",d:"설치 없이 웹에서 15초 쇼츠를 만드는 실습 서비스",w:"2026.11",t:"Claude Code",p:"ok",
+      num:["15초","주제 한 줄 → 세로 영상"],
+      sum:"동아대 소상공인 특강(11.25) 실습용으로 만든 웹 서비스입니다. 주제를 적으면 AI가 대본을 쓰고, 화면 틀과 사진을 고르면 집에 있는 맥미니가 영상을 만들어 돌려줍니다.",
+      said:["바꾼 이유","소상공인분들이라 쉽게 해야 한다"],
+      steps:["이름과 비밀번호만으로 시작, 사전 설치 없음","대본 → 화면 틀 → 사진 → 제작 → 받기","움직임 3종 · 자막 정렬 · 자막 상자 진하기 선택","끝나면 오늘 쓴 프롬프트와 팁을 PDF로 받아 감","!사진 사이트가 서버의 연속 검색을 막음 → 맥미니가 대신 검색"],
+      used:["Claude Code","Cloudflare","Remotion","AI 음성"],links:[]});
+  P.push({id:"notion-class",c:"edu",n:"노션 강의 가이드 · 수강생 현황판",d:"따라 하기 사이트와 진행 현황판",w:"2026.12.1 ~ 12.2",t:"Claude",p:"ok",
+      num:["2일","12.1 ~ 12.2 강의에 사용"],
+      sum:"노션 강의에 쓸 따라 하기 가이드 사이트와, 수강생이 어디까지 따라왔는지 강사가 보는 현황판을 만들었습니다.",
+      steps:["따라 하기 가이드 사이트","수강생 접속 · 진행 현황판"],used:["Claude","Supabase"],links:[]});
+  var byId={}; P.forEach(function(p){byId[p.id]=p;});
+  var CH=[
+    {t:"라이브 판매 5일",tint:"var(--c1)",intro:"창고 재고 라이브 판매 · 10/30~11/4",other:"재고 → 예약 → 방송 → 접수 → 정산",
+      ids:["live-stock","live-preorder","live-broadcast","live-shop","live-settle"],feat:["live-preorder","live-settle"]},
+    {t:"아이디어·기획",tint:"var(--c3)",intro:"검증하고 기획서로. AI가 먼저 반대",other:"\"약점부터 말해줘\"",
+      ids:["amatda","jjimeong-plan","fishing-idle"],feat:["amatda","jjimeong-plan"]},
+    {t:"지원사업·서류",tint:"var(--c2)",intro:"신청서 · 발표 대본 · 한글 양식",other:"공고문과 양식 파일을 그대로",
+      ids:["capstone","investor-report","company","projects-doc"],feat:["capstone"]},
+    {t:"관광 ①",tint:"var(--c6)",intro:"부산 피싱 패스 · 한 세션에서 97번 요청",other:"지원사업 → 서비스 → 홍보",
+      ids:["bfp","bfp-apply","bfp-pitch","bfp-plan","bfp-site","welcome"],feat:["bfp","bfp-plan"]},
+    {t:"관광 ②",tint:"var(--c6)",intro:"홍보 · 투어 상품 · 관광 공모전",other:"내 서비스를 관광으로 다시 풀기",
+      ids:["bfp-poster","bfp-reel","tour","datalab"],feat:["tour"]},
+    {t:"만들기",tint:"var(--c5)",intro:"개발자 없이 시제품",other:"말 대신 움직이는 시안",
+      ids:["f119","lucky","jjimeong-proto","insaeng","ds-skill","lucky-fix"],feat:["f119","jjimeong-proto"]},
+    {t:"알리기",tint:"var(--c4)",intro:"광고비 없이 콘텐츠로",other:"내 데이터가 콘텐츠 재료",
+      ids:["doctor","strike-reels","video-skills","landing"],feat:["doctor"]},
+    {t:"영업·운영",tint:"var(--c7)",intro:"영업 자료 · 반복되는 운영",other:"매달 쓰는 문서부터",
+      ids:["rules","detail-pages"],feat:[]},
+    {t:"자동화",tint:"var(--c6)",intro:"자리를 비워도 돌아가게",other:"뉴스 요약 · 주간 보고 초안부터",
+      ids:["words","keeper","model-rule"],feat:["keeper","words"]},
+    {t:"개인 채널",tint:"var(--c2)",intro:"회사 밖에서 만든 채널과 작업",other:"",out:true,
+      ids:["issuekiller","pipeline","sched2","kit","game-blog","relic","class-apply"],feat:["issuekiller"]}
+  ];
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function host(u){try{var h=new URL(u).hostname.replace(/^www\./,"");return h==="claude.ai"?"claude.ai 페이지":h;}catch(e){return u;}}
+  function linkHTML(l){
+    if(l[1].charAt(0)==="/")return '<a href="#" class="pathlink" data-path="'+esc(l[1])+'"><b>'+esc(l[0])+'</b><span>'+esc(l[1])+' · 눌러서 경로 복사</span><i>⧉</i></a>';
+    return '<a href="'+esc(l[1])+'" target="_blank" rel="noopener"><b>'+esc(l[0])+'</b><span>'+esc(host(l[1]))+'</span><i>↗</i></a>';
+  }
+  function toast(t){var d=document.createElement("div");d.className="toast glass";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},3200);}
+  function copyPath(p){var ok=function(){toast("경로를 복사했어요. Finder에서 ⌘⇧G를 누르고 붙여넣으세요.");},fb=function(){toast("복사가 막혔어요. 경로: "+p);};try{navigator.clipboard.writeText(p).then(ok,fb);}catch(e){fb();}}
+
+  // 장 슬라이드 만들기
+  var anchor=null, stage=document.getElementById("stage");
+  var anchor2=null;stage.querySelectorAll(".slide").forEach(function(s){if(s.dataset.name==="AI 마케팅팀")anchor=s;if(s.dataset.name==="2027 목표")anchor2=s;});
+  CH.forEach(function(ch,ci){
+    ch.items=ch.ids.map(function(id){return byId[id];}).filter(function(p){return p&&p.p==="ok";});
+    var n=ch.items.length, cols=n<=4?2:(n<=6?3:4);
+    var tiles=ch.items.map(function(p,i){
+      var f=ch.feat.indexOf(p.id)>-1, L=(p.links||[]).length;
+      return '<button type="button" class="tile glass'+(f?' feat':'')+'" data-ch="'+ci+'" data-i="'+i+'">'+
+        (f?'<span class="star">★ 대표 이야기</span>':'<span class="star" style="color:var(--muted)">'+esc(p.t)+'</span>')+
+        (p.img&&!p.nt?'<div class="timg"><img src="'+p.img+'" alt=""></div>':'')+'<div><h3>'+esc(p.n)+'</h3><p style="margin-top:8px">'+esc(p.d)+'</p></div>'+
+        '<div class="ft"><span>'+esc(p.w)+'</span><span class="ln">'+(L?"링크 "+L:"")+'</span></div></button>';
+    }).join("");
+    var sec=document.createElement("section");
+    sec.className="slide s-ch"; sec.dataset.name=ch.t; sec.style.setProperty("--tint",ch.tint);
+    sec.innerHTML='<div class="side glass"><span class="no">'+String(ci+1).padStart(2,"0")+'</span><h2>'+esc(ch.t)+'</h2><p class="intro">'+esc(ch.intro)+'</p>'+
+      '<p class="cnt">'+n+'개</p></div>'+
+      '<div class="tiles" style="grid-template-columns:repeat('+cols+',1fr)">'+tiles+'</div>';
+    stage.insertBefore(sec,ch.out?anchor2:anchor);
+  });
+  
+
+  // 슬라이드 넘기기
+  var slides=[].slice.call(stage.querySelectorAll(".slide")), cur=0;
+  var pg=document.getElementById("pg"), prog=document.getElementById("prog");
+  function fit(){var s=Math.min(window.innerWidth/1920,window.innerHeight/1080);stage.style.transform="translate(-50%,-50%) scale("+s+")";}
+  window.addEventListener("resize",fit); fit();
+  function go(i,noHash){
+    i=Math.max(0,Math.min(slides.length-1,i)); slides[cur].classList.remove("on"); cur=i; slides[cur].classList.add("on");
+    slides.forEach(function(s,k){s.setAttribute("aria-hidden",k===cur?"false":"true");s.inert=(k!==cur);});
+    pg.textContent=(cur+1)+" / "+slides.length; prog.style.width=((cur+1)/slides.length*100)+"%";
+    if(slides[cur].dataset.name==="결과 보기"){document.getElementById("askEcho").textContent=document.getElementById("ask").textContent;}
+    if(!noHash){try{history.replaceState(null,"","#s"+(cur+1));}catch(e){}}
+  }
+  document.getElementById("bPrev").onclick=function(){go(cur-1);};
+  document.getElementById("bNext").onclick=function(){go(cur+1);};
+  document.getElementById("bFull").onclick=function(){
+    var d=document.documentElement;
+    try{ if(!document.fullscreenElement){var r=d.requestFullscreen&&d.requestFullscreen(); if(r&&r.catch)r.catch(function(){});} else {document.exitFullscreen();} }catch(e){}
+  };
+
+  // 유리 시트
+  var wrap=document.getElementById("sheetWrap"), sheet=document.getElementById("sheet"), sc=-1, si=-1, lastTile=null;
+  function render(){
+    var ch=CH[sc], p=ch.items[si];
+    sheet.style.setProperty("--tint",ch.tint);
+    var steps=(p.steps||[]).filter(function(s){return s.charAt(0)!=="!";}).map(function(s){var x=s.charAt(0)==="!";return '<li'+(x?' class="x"':'')+'><span>'+(x?'<span class="xt">막힘</span>':'')+esc(x?s.slice(1):s)+'</span></li>';}).join("");
+    var links=(p.links||[]).length?(p.links.map(linkHTML).join("")+
+      (p.links.some(function(l){return l[1].indexOf("claude.ai/artifact")>-1;})?'<p class="note"></p>':"")):'<p class="none">링크 없음</p>';
+    sheet.innerHTML=
+      '<div class="sh-top"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chip t">'+esc(ch.t)+'</span><span class="chip">'+(si+1)+' / '+ch.items.length+'</span></div><button type="button" class="sbtn" data-a="close">닫기 ✕</button></div>'+
+      '<div style="display:grid;gap:8px"><h2 id="shT">'+esc(p.n)+'</h2><p class="d">'+esc(p.d)+'</p><div class="chips"><span class="chip">'+esc(p.w)+'</span>'+(p.t?'<span class="chip">'+esc(p.t)+'</span>':"")+'</div></div>'+
+      (false&&p.warn?'<div class="box" style="border-color:rgba(255,106,77,.55)"><p class="lbl" style="color:#C2381F">보여 줄 때 주의</p><p style="font-size:15px;line-height:1.6">'+esc(p.warn)+'</p></div>':"")+
+      '<div class="sh-grid"><div class="sh-main">'+
+        (p.img?'<div class="simg"><img src="'+p.img+'" alt="'+esc(p.n)+' 화면"></div>':"")+(p.more?'<div class="smore">'+p.more.map(function(m){return '<img src="../shots/'+m+'.jpg" alt="">';}).join("")+'</div>':"")+(p.sum?'<p class="sum">'+esc(p.sum)+'</p>':"")+
+        (p.said?'<div class="said"><span class="lbl">'+esc(p.said[0])+'</span><q>'+esc(p.said[1])+'</q></div>':"")+
+        (steps?'<div><p class="lbl" style="margin-bottom:10px">어떻게 만들어 갔나</p><ol class="steps">'+steps+'</ol></div>':"")+
+      '</div><div class="sh-side">'+
+        (p.num?'<div class="bignum"><b>'+esc(p.num[0])+'</b><span>'+esc(p.num[1])+'</span></div>':"")+
+        ((p.links||[]).length?'<div class="box"><p class="lbl">링크</p><div class="links">'+links+'</div></div>':"")+
+        ((p.used||[]).length?'<div class="box"><p class="lbl">쓴 기능</p><div class="chips">'+p.used.map(function(u){return '<span class="chip">'+esc(u)+'</span>';}).join("")+'</div></div>':"")+
+      '</div></div>'+
+      '<div class="sh-foot"><button type="button" class="sbtn" data-a="prev"'+(si===0?" disabled":"")+'>← 이전</button><span class="k">← → 넘기기 · Esc 닫기</span><button type="button" class="sbtn" data-a="next"'+(si===ch.items.length-1?" disabled":"")+'>다음 →</button></div>';
+    sheet.scrollTop=0;
+    try{history.replaceState(null,"","#"+p.id);}catch(e){}
+  }
+  function openSheet(c,i){sc=c;si=i;render();wrap.hidden=false;document.getElementById("ctrl").hidden=true;sheet.focus();}
+  function closeSheet(){wrap.hidden=true;document.getElementById("ctrl").hidden=false;sc=-1;try{history.replaceState(null,"","#s"+(cur+1));}catch(e){}if(lastTile)lastTile.focus();}
+  stage.addEventListener("click",function(e){var t=e.target.closest(".tile");if(!t)return;lastTile=t;openSheet(+t.dataset.ch,+t.dataset.i);});
+  sheet.addEventListener("click",function(e){var pl=e.target.closest(".pathlink");if(pl){e.preventDefault();copyPath(pl.dataset.path);return;}
+    var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+    if(a==="close")closeSheet(); if(a==="prev"&&si>0){si--;render();} if(a==="next"&&si<CH[sc].items.length-1){si++;render();}});
+  wrap.addEventListener("click",function(e){if(e.target===wrap)closeSheet();});
+
+  document.addEventListener("keydown",function(e){
+    var ed=document.activeElement&&document.activeElement.isContentEditable;
+    if(!wrap.hidden){
+      if(e.key==="Escape"){e.preventDefault();closeSheet();}
+      else if(e.key==="ArrowRight"&&si<CH[sc].items.length-1){e.preventDefault();si++;render();}
+      else if(e.key==="ArrowLeft"&&si>0){e.preventDefault();si--;render();}
+      return;
+    }
+    if(ed){ if(e.key==="Escape"||e.key==="Enter"){e.preventDefault();document.activeElement.blur();} return; }
+    if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(cur+1);}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1);}
+    else if(e.key==="Home"){go(0);} else if(e.key==="End"){go(slides.length-1);}
+  });
+
+  // 처음 위치: #s3 또는 #프로젝트
+  slides.forEach(function(s){s.classList.remove("on");});
+  var h=(location.hash||"").slice(1), start=0, openP=null;
+  if(/^s\d+$/.test(h)){start=Math.min(slides.length-1,Math.max(0,parseInt(h.slice(1),10)-1));}
+  else if(h){CH.forEach(function(ch,ci){ch.items.forEach(function(p,i){if(p.id===h){openP=[ci,i];}});});}
+  if(openP){slides.forEach(function(s,k){if(s.dataset.name===CH[openP[0]].t)start=k;});}
+  slides[start].classList.add("on"); cur=start; go(start,true);
+  if(openP)openSheet(openP[0],openP[1]);
+})();
+</script>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var slides=[].slice.call(document.querySelectorAll("#stage .slide")), bg=document.getElementById("bg");
+  function countUp(el){
+    var m=/^(\d+)(\+?)$/.exec(el.dataset.v||el.textContent.trim()); if(!m)return;
+    el.dataset.v=m[0]; var to=+m[1], t0=performance.now(), dur=1100;
+    (function step(t){var k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=Math.round(to*e)+(k===1?m[2]:""); if(k<1)requestAnimationFrame(step);})(t0);
+  }
+  function play(sl, idx){
+    if(bg){bg.style.filter="hue-rotate("+(idx*14%360)+"deg)"; bg.style.transform="scale(1.08) translate("+((idx%3)-1)*2+"%,"+((idx%2)?1.5:-1.5)+"%)";}
+    if(reduce)return;
+    var els=[].slice.call(sl.querySelectorAll(".eye,h1,h2,.sub,.jline,.glass,.tile"));
+    els=els.filter(function(e){return !e.parentElement.closest(".glass")||e.classList.contains("glass")&&!e.parentElement.closest(".glass");});
+    els.forEach(function(e,i){e.classList.remove("mv");void e.offsetWidth;e.style.animationDelay=Math.min(i*70,1100)+"ms";e.classList.add("mv");});
+    setTimeout(function(){[].forEach.call(sl.querySelectorAll(".nums b,.kw b"),countUp);},350);
+  }
+  slides.forEach(function(sl,idx){
+    new MutationObserver(function(){ if(sl.classList.contains("on"))play(sl,idx); }).observe(sl,{attributes:true,attributeFilter:["class"]});
+    if(sl.classList.contains("on"))play(sl,idx);
+  });
+  // 표지: 돌아가는 낱말
+  var rot=document.getElementById("rot");
+  if(rot&&!reduce){
+    var words=["마케팅도","운영도","분석도","개발도","서류도","어떤 업무든"], k=words.length-1;
+    (function next(){
+      var hold=(k===words.length-1)?2600:1000;
+      setTimeout(function(){
+        rot.classList.remove("in");rot.classList.add("out");
+        setTimeout(function(){k=(k+1)%words.length;rot.textContent=words[k];rot.classList.remove("out");void rot.offsetWidth;rot.classList.add("in");next();},340);
+      },hold);
+    })();
+  }
+})();
+</script>
+
+</body></html>
