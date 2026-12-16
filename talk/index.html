@@ -27,6 +27,7 @@
   --display-weight:800; --display-tracking:-0.04em;
 }
 .slide{word-break:keep-all}
+.slide .source::before{content:"출처: "!important}
 .slide h1{line-height:1.08}
 .slide h2{font-size:80px;line-height:1.14;max-width:20ch}
 .layout-title h1{font-size:136px;max-width:none}
@@ -97,15 +98,15 @@ blockquote{font-family:var(--font-display)}
 .gal img{display:block;width:100%;height:250px;object-fit:cover;object-position:top}
 .gal figcaption{padding:14px 18px 16px;font-size:25px;font-weight:700;color:var(--fg);letter-spacing:-.02em}
 .gal figcaption small{display:block;font-size:20px;font-weight:500;color:var(--muted);font-family:var(--font-mono);margin-top:2px}
-.slide .gal img,.slide .case img,.slide .proof img,.slide .phones img,.slide .posterbox img,.slide .tower-img img{cursor:zoom-in}
+.slide .gal img,.slide .case img,.slide .proof img,.slide .phones img,.slide .posterbox img{cursor:zoom-in}
 #lb{position:fixed;inset:0;z-index:90;background:rgba(1,8,14,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center;opacity:0;transition:opacity .25s;cursor:zoom-out}
 #lb[hidden]{display:none}#lb.show{opacity:1}
 #lb img{max-width:92vw;max-height:80vh;margin-bottom:6vh;border-radius:18px;border:1px solid var(--line);box-shadow:0 60px 140px -30px #000,0 0 90px -30px var(--accent);transform:scale(.9);transition:transform .35s cubic-bezier(.2,.8,.2,1);background:#fff}
 #lb.show img{transform:none}
 #lb p{position:fixed;left:0;right:0;bottom:3.2vh;margin:0;text-align:center;color:var(--text-2);font:600 clamp(15px,1.5vw,22px) var(--font-body)}
 #lb p small{display:block;margin-top:4px;color:var(--muted);font:500 13px var(--font-mono)}
-.thanks{margin-top:34px;font-size:38px!important;color:var(--text-2)}
-.endlinks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
+.slide .thanks{margin-top:56px!important;font-size:38px!important;color:var(--text-2)}
+.endlinks{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:44px;margin-bottom:26px}
 .endlinks a{font-size:23px;font-weight:700;color:var(--fg);text-decoration:none;padding:13px 24px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);transition:transform .25s,border-color .25s}
 .endlinks a:hover{transform:translateY(-4px);border-color:var(--accent)}
 </style>
@@ -140,8 +141,8 @@ blockquote{font-family:var(--font-display)}
   </section>
 
   <!-- 4 -->
-  <section class="layout-top" data-scene="timeline" data-offset="0,-1.1,0" data-title="사업화 자금"
-    data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」"
+  <section class="layout-top" data-scene="timeline" data-dim="1" data-offset="0,-1.1,0" data-title="사업화 자금"
+    data-source="2026.10.23 제출 「참여기업별 사업 추진실적 및 성과」"
     data-params='{"items":[{"label":"5.26","sub":"최종 선정"},{"label":"7.3","sub":"집행 승인"},{"label":"7.22","sub":"용역 계약"},{"label":"8.24","sub":"MVP 개발"},{"label":"8.26","sub":"검수 완료"}],"start":0,"width":10}' data-scene-steps="5">
     <span class="kicker">사업화 자금 1,000만 원 · 전액 집행</span>
     <h2>석 달 만에 마케팅 자동화 MVP를 만들었습니다</h2>
@@ -149,7 +150,7 @@ blockquote{font-family:var(--font-display)}
 
   <!-- 5 -->
   <section class="layout-top" data-scene="network" data-offset="0,0,-4" data-dim="0.35" data-anim="none" data-title="MVP"
-    data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」">
+    data-source="2026.10.23 제출 「참여기업별 사업 추진실적 및 성과」">
     <span class="kicker" data-anim="fade">AI 통합 마케팅 자동화 서비스</span>
     <h2 data-anim="rise">상품 정보 하나를 넣으면 홍보물이 통째로 나옵니다</h2>
     <div class="flow">
@@ -177,7 +178,7 @@ blockquote{font-family:var(--font-display)}
   </section>
 
   <!-- 5c -->
-  <section class="layout-top" data-scene="none" data-anim="none" data-title="쌓이는 영상" data-source="2026.10.23 제출 「참여기업별 추진실적 및 성과」 증빙 화면">
+  <section class="layout-top" data-scene="none" data-anim="none" data-title="쌓이는 영상" data-source="2026.10.23 제출 「참여기업별 사업 추진실적 및 성과」 증빙 화면">
     <span class="kicker" data-anim="fade">숏폼 자동 게시 · 유튜브 · 인스타그램</span>
     <h2 data-anim="rise">두 채널에 영상이 쌓이기 시작했습니다</h2>
     <div class="proof">
@@ -204,25 +205,25 @@ blockquote{font-family:var(--font-display)}
   </section>
 
   <!-- 8 -->
-  <section class="layout-top" data-scene="timeline" data-offset="0,-1.1,0" data-title="AI 마케팅팀"
-    data-params='{"items":[{"label":"성과 분석","sub":"지난 영상 수치"},{"label":"연구 · 훅","sub":"낚맛 데이터 · 논문"},{"label":"기획안","sub":"하루 4편"},{"label":"대표 OK","sub":"사람 승인 ①"},{"label":"제작","sub":"영상 · 이미지 · 음성"},{"label":"올려줘","sub":"사람 승인 ②"},{"label":"게시","sub":"유튜브 · 인스타"}],"start":0,"width":11}' data-scene-steps="7">
+  <section class="layout-top" data-scene="timeline" data-dim="1" data-offset="0,-1.1,0" data-title="AI 마케팅팀"
+    data-params='{"items":[{"label":"성과 분석","sub":"지난 영상 수치"},{"label":"연구 · 훅","sub":"낚맛 데이터 · 논문"},{"label":"기획안","sub":"작업일 4편"},{"label":"대표 OK","sub":"사람 승인 ①"},{"label":"제작","sub":"영상 · 이미지 · 음성"},{"label":"올려줘","sub":"사람 승인 ②"},{"label":"게시","sub":"유튜브 · 인스타"}],"start":0,"width":11}' data-scene-steps="7">
     <span class="kicker">지금의 마케팅 · 역할별 AI 6 + 팀장 AI</span>
     <h2>마케팅은 AI 팀이 하고, 저는 두 번만 승인합니다</h2>
   </section>
 
   <!-- 8b -->
   <section class="layout-statement" data-scene="none" data-title="재료는 우리 데이터">
-    <span class="kicker">영상의 재료 · 낚맛 '박사' 시리즈</span>
+    <span class="kicker">영상의 재료 · 박사 시리즈 · 데이터 리포트</span>
     <blockquote data-anim="blur">“우리 고기 데이터 있니?”</blockquote>
     <cite data-anim="rise" data-delay="500">이 질문에서 시작해,<br>회사 기록과 논문을 비교한 영상이 됐습니다</cite>
     <div class="phones"><img data-anim="zoom" data-delay="300" src="img/yt-MjkYArOprIE.jpg" alt="박사 시리즈 EP.01 영상 표지"><img data-anim="zoom" data-delay="450" src="img/yt-apYbv-7XJFY.jpg" alt="데이터 리포트 영상 표지: 40cm면 상위 13%"><img data-anim="zoom" data-delay="600" src="img/yt-di3H_5_HeHI.jpg" alt="데이터 리포트 영상 표지: 수온 편"></div>
-    <div class="mini two" data-step="1" data-anim="rise"><span><b>9.8만</b>회사 조과 기록</span><span><b>28편</b>비교한 논문</span><span><b>5종</b>영상 컨셉 스킬</span><span><b>4편</b>작업일마다 기획</span></div>
+    <div class="mini two" data-step="1" data-anim="rise"><span><b>9.8만</b>회사 조과 기록 (10월)</span><span><b>28편</b>비교한 논문</span><span><b>5종</b>영상 컨셉 스킬</span><span><b>4편</b>작업일마다 기획</span></div>
   </section>
 
   <!-- 9 -->
   <section class="layout-statement" data-scene="none" data-title="운영">
     <span class="kicker">지금의 운영 · 11.26</span>
-    <blockquote data-anim="blur" style="font-size:66px;max-width:15ch">“그냥 볼락 대회 열자. 홍보 영상 포스터도 만들어서 올리고 대회도 올리자”</blockquote>
+    <blockquote data-anim="blur" style="font-size:60px;max-width:16ch">“그냥 볼락 대회 열자 인스타에 올릴 홍보 영상 포스터도 만들어서 올리고 대회도 올리자”</blockquote>
     <cite data-anim="rise" data-delay="600">이 한마디로 <b>대회 등록 · 포스터 · 11초 릴스<br>인스타 · 유튜브 게시</b>까지</cite>
     <div class="posterbox" data-anim="zoom" data-delay="400"><img class="po" src="img/bolak-poster.jpg" alt="낚맛 12월 월간 퀘스트전 볼락 포스터"><img class="re" src="img/bolak-reel-5.jpg" alt="볼락 대회 11초 릴스 장면"></div>
   </section>
@@ -282,7 +283,7 @@ blockquote{font-family:var(--font-display)}
       <figure data-anim="zoom" data-delay="330"><img src="../shots/lucky.jpg" alt=""><figcaption>출조운세 사이트<small>오늘의 출조 운세</small></figcaption></figure>
       <figure data-anim="zoom" data-delay="410"><img src="../shots/jjimeong.jpg" alt=""><figcaption>'찌멍' 시제품<small>3D 낚시 힐링 게임</small></figcaption></figure>
       <figure data-anim="zoom" data-delay="490"><img src="../shots/company.jpg" alt=""><figcaption>커넥트제로 회사소개<small>회사소개 페이지</small></figcaption></figure>
-      <figure data-step="1" data-anim="zoom"><img src="../shots/tour.jpg" alt=""><figcaption>배스피싱 투어 예약<small>한 · 일 · 영 3개 언어</small></figcaption></figure>
+      <figure data-step="1" data-anim="zoom"><img src="../shots/rules-2.jpg" alt=""><figcaption>낚시 대회 규정집<small>월간 대회 운영 규정</small></figcaption></figure>
       <figure data-step="1" data-anim="zoom"><img src="../shots/t-bfp-mockup.jpg" alt=""><figcaption>피싱 패스 화면 목업<small>고객 시나리오</small></figcaption></figure>
       <figure data-step="1" data-anim="zoom"><img src="../shots/t-bfp-poster.jpg" alt=""><figcaption>박람회 포스터<small>부산 피싱 패스</small></figcaption></figure>
       <figure data-step="1" data-anim="zoom"><img src="../shots/detail-pages.jpg" alt=""><figcaption>제품 상세페이지<small>낚시용품 4편</small></figcaption></figure>
@@ -290,13 +291,13 @@ blockquote{font-family:var(--font-display)}
   </section>
 
   <!-- 12 -->
-  <section class="layout-stats" data-scene="terrain" data-title="결과" data-source="DAU: 2026.10.23 추진실적 보고(MVP 적용 성과) · 영상: 11.20 ~ 12.9 게시 기준">
+  <section class="layout-stats" data-scene="terrain" data-dim="0.4" data-title="결과" data-source="DAU: 2026.10.23 추진실적 보고(MVP 적용 성과) · 영상: 11.20 ~ 12.9 게시 기준">
     <span class="kicker">결과</span>
     <h2>영상은 쉬지 않고 올라가고, 사용자는 늘었습니다</h2>
     <div class="stats">
-      <div class="stat"><div class="value"><span data-count="36" data-suffix="%">36%</span><small>↑</small></div><div class="label">DAU · 영상 · 마케팅 자동화 적용 후</div></div>
+      <div class="stat"><div class="value"><span data-count="36" data-suffix="%">36%</span><small>↑</small></div><div class="label">DAU 증가 · 영상·마케팅 자동화 적용 후</div></div>
       <div class="stat" data-step="1" data-anim="rise"><div class="value"><span data-count="22">22</span><small>편</small></div><div class="label">20일간 게시한 영상</div></div>
-      <div class="stat" data-step="2" data-anim="rise"><div class="value"><span data-count="9607">9,607</span></div><div class="label">조회 · 인스타 박사 EP.04, 18.5시간</div></div>
+      <div class="stat" data-step="2" data-anim="rise"><div class="value"><span data-count="9607">9,607</span></div><div class="label">인스타 박사 EP.04 · 게시 18.5시간 조회</div></div>
       <div class="stat" data-step="3" data-anim="rise"><div class="value"><span data-count="2">2</span><small>회</small></div><div class="label">영상 한 편에 사람이 승인하는 횟수</div></div>
     </div>
   </section>
@@ -329,24 +330,27 @@ blockquote{font-family:var(--font-display)}
   </section>
 
 </main>
+<div id="fb" style="position:fixed;inset:0;z-index:200;background:#03101b;color:#f1fbff;display:none;place-items:center;text-align:center;font:600 22px/1.6 'Noto Sans KR',sans-serif;padding:24px"><div>이 컴퓨터에서는 3D 화면을 띄울 수 없습니다.<br><a href="../" style="display:inline-block;margin-top:18px;padding:14px 28px;border-radius:999px;background:#3fe0d0;color:#03101b;text-decoration:none;font-weight:800">기본 발표 화면으로 열기</a></div></div>
+<script>setTimeout(function(){if(!document.documentElement.classList.contains("ts-ready"))document.getElementById("fb").style.display="grid";},15000);window.__fb=function(){document.getElementById("fb").style.display="grid";};</script>
 <div id="lb" hidden><img alt=""><p></p></div>
 <script>
 (function(){
   var lb=document.getElementById("lb"), im=lb.querySelector("img"), cap=lb.querySelector("p"), list=[], idx=0;
-  var SEL=".gal img,.case img,.proof img,.phones img,.posterbox img,.tower-img img";
+  var SEL=".gal img,.case img,.proof img,.phones img,.posterbox img";
   function label(el){var f=el.closest("figure,.case");var c=f&&f.querySelector("figcaption,h3");return (c?c.firstChild.textContent.trim():"")||el.alt||"";}
   function show(){var el=list[idx];im.src=el.currentSrc||el.src;cap.innerHTML="";cap.append(label(el));var sm=document.createElement("small");sm.textContent=(list.length>1?(idx+1)+" / "+list.length+" · ← → 넘기기 · ":"")+"Esc 닫기";cap.append(sm);}
-  function open(el){var sl=el.closest("section");list=[].slice.call(sl.querySelectorAll(SEL)).filter(function(e){return getComputedStyle(e).visibility!=="hidden"&&e.getClientRects().length;});idx=Math.max(0,list.indexOf(el));show();lb.hidden=false;requestAnimationFrame(function(){lb.classList.add("show");});}
+  function open(el){var sl=el.closest("section");list=[].slice.call(sl.querySelectorAll(SEL)).filter(shown);idx=Math.max(0,list.indexOf(el));show();lb.hidden=false;requestAnimationFrame(function(){lb.classList.add("show");});}
+  function shown(e){for(var n=e;n&&n.tagName!=="SECTION";n=n.parentElement){var c=getComputedStyle(n);if(c.visibility==="hidden"||+c.opacity<0.5)return false;}return true;}
   function close(){lb.classList.remove("show");setTimeout(function(){lb.hidden=true;},220);}
   document.addEventListener("click",function(e){
     if(!lb.hidden){e.stopPropagation();e.preventDefault();close();return;}
     var el=e.target.closest&&e.target.closest(SEL);
     if(!el){var w=e.target.closest&&e.target.closest(".gal figure,.case");el=w&&w.querySelector("img");}
-    if(el&&el.closest("section.is-active")){e.stopPropagation();e.preventDefault();open(el);}
+    if(el&&el.closest("section.is-active")&&shown(el)){e.stopPropagation();e.preventDefault();open(el);}
   },true);
   window.addEventListener("keydown",function(e){
     if(lb.hidden)return; e.stopImmediatePropagation();
-    if(e.key==="Escape"||e.key==="Enter"||e.key===" "){e.preventDefault();close();}
+    if(e.key==="Escape"||e.key==="Enter"||e.key===" "||e.key==="PageDown"||e.key==="PageUp"||e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();close();}
     else if(e.key==="ArrowRight"){e.preventDefault();idx=(idx+1)%list.length;show();}
     else if(e.key==="ArrowLeft"){e.preventDefault();idx=(idx-1+list.length)%list.length;show();}
   },true);
@@ -356,7 +360,7 @@ blockquote{font-family:var(--font-display)}
 <script type="module">
   import { createDeck } from './lib/threejs-slides.js';
   try { await Promise.race([Promise.all([document.fonts.load('800 80px "Pretendard Variable"','가나다 ABC 123'),document.fonts.load('500 30px "Pretendard Variable"','가나다 ABC 123')]), new Promise(r=>setTimeout(r,2500))]); } catch(e){}
-  await createDeck({ clickToAdvance: true });
+  try { await createDeck({ clickToAdvance: true }); if(!window.deck||!window.deck.renderer) throw 0; } catch(e){ window.__fb(); }
 </script>
 </body>
 </html>
